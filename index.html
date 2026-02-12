@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kenya CBC · AI Career Pathway · Full CRUD + Psychomotor + Print</title>
+    <title>Kenya CBC · Senior School Pathways · Full CRUD + AI Career Matcher</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         /* ------------------------------------------------------------
@@ -237,7 +237,7 @@
             background: none; border: none; font-size: 1.8rem; cursor: pointer; color: #64748b;
         }
 
-        /* ---------- PROFESSIONAL PRINT REPORT – DYNAMIC PAPER FITTING ---------- */
+        /* ---------- PROFESSIONAL PRINT REPORT ---------- */
         .print-forms {
             background: white; border-radius: 32px; padding: 2.2rem;
             box-shadow: var(--shadow-md);
@@ -309,6 +309,7 @@
         .mt-2 { margin-top: 2rem; }
         .mb-1 { margin-bottom: 1rem; }
         .d-flex { display: flex; gap: 1rem; align-items: center; }
+        .flex-wrap { flex-wrap: wrap; }
         .text-center { text-align: center; }
 
         /* ---------- DYNAMIC PRINT MEDIA – FITS ANY PAPER SIZE ---------- */
@@ -369,6 +370,68 @@
         .subject-score-row > * {
             flex: 1;
         }
+        
+        /* Subject comboboxes */
+        .track-selector, .subject-combinations {
+            margin-top: 1rem;
+        }
+        
+        .combination-option {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            border: 1px solid #e2e8f0;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        
+        .combination-option:hover {
+            background: #f0fdf4;
+            border-color: var(--kenya-green);
+        }
+        
+        .combination-option.selected {
+            background: #e6f7e6;
+            border: 2px solid var(--kenya-green);
+        }
+        
+        .combination-subjects {
+            font-weight: 600;
+            color: var(--kenya-green);
+            margin-bottom: 0.25rem;
+        }
+        
+        .combination-careers {
+            font-size: 0.85rem;
+            color: #4b5563;
+        }
+        
+        .filter-tag {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: var(--kenya-green);
+            color: white;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+        }
+        
+        .filter-tag.active {
+            background: var(--accent);
+            color: black;
+        }
+        
+        .core-subjects {
+            background: #fff3cd;
+            border-left: 4px solid var(--accent);
+            padding: 0.75rem;
+            margin-bottom: 1rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
     </style>
 </head>
 <body>
@@ -377,8 +440,8 @@
 <div id="login-overlay" class="login-overlay">
     <div class="login-card">
         <div class="login-logo"><i class="fas fa-shield-halig"></i>🇰🇪</div>
-        <h2 style="color: #0a3b1e;">CBC • CAREER PATH</h2>
-        <p style="margin-bottom: 2rem; color: #4b5563;">Kenya Competency Based System</p>
+        <h2 style="color: #0a3b1e;">CBC • SENIOR SCHOOL</h2>
+        <p style="margin-bottom: 2rem; color: #4b5563;">Kenya Competency Based System - Grades 10-12</p>
         <form id="login-form">
             <div class="form-group" style="text-align:left">
                 <label class="form-label"><i class="fas fa-user"></i> Username</label>
@@ -399,7 +462,7 @@
             <div id="login-status" class="login-status"></div>
         </form>
         <div style="margin-top: 1.8rem; background: #f8fafc; padding: 0.9rem; border-radius: 60px; color: #2d3c50; font-size: 0.85rem;">
-            <i class="fas fa-info-circle"></i> demo: <strong>admin/administrator</strong> | user/user | teacher/teacher
+            <i class="fas fa-info-circle"></i> demo: <strong>admin/administrator</strong> | user/user
         </div>
     </div>
 </div>
@@ -408,7 +471,7 @@
 <header class="header" id="main-header" style="display: none;">
     <div class="logo">
         <div class="logo-icon" id="header-logo-placeholder"><i class="fas fa-graduation-cap"></i></div>
-        <h1>Kenya <span>CBC</span> AI Pathway</h1>
+        <h1>Kenya <span>CBC</span> Senior School</h1>
     </div>
     <div class="user-info">
         <span id="user-display" style="font-weight:500;">Educator</span>
@@ -439,7 +502,7 @@
     <!-- ========== DASHBOARD ========== -->
     <section id="dashboard" class="dashboard-section active">
         <div class="d-flex" style="justify-content:space-between;">
-            <h2 style="color:var(--kenya-green);"><i class="fas fa-chart-pie"></i> National CBC Dashboard</h2>
+            <h2 style="color:var(--kenya-green);"><i class="fas fa-chart-pie"></i> Senior School CBC Dashboard</h2>
             <button class="btn btn-small btn-primary" id="refresh-dash"><i class="fas fa-rotate"></i> Refresh</button>
         </div>
         <div class="stats-grid">
@@ -467,18 +530,18 @@
     <!-- ========== STUDENT REGISTRY (FULL CRUD) ========== -->
     <section id="student-registry" class="dashboard-section">
         <div class="d-flex" style="justify-content:space-between; margin-bottom:1.5rem;">
-            <h2 style="color:var(--kenya-green);"><i class="fas fa-address-book"></i> Student Master</h2>
-            <button class="btn btn-primary" id="add-student-btn"><i class="fas fa-user-plus"></i> Enroll New</button>
+            <h2 style="color:var(--kenya-green);"><i class="fas fa-address-book"></i> Student Master - Grades 10-12</h2>
+            <button class="btn btn-primary" id="add-student-btn"><i class="fas fa-user-plus"></i> Enroll New Senior</button>
         </div>
         <div class="table-container">
             <table class="data-table" id="students-table">
-                <thead><tr><th>ID</th><th>Full Name</th><th>UPI</th><th>Grade</th><th>Pathway</th><th>Electives</th><th>Actions</th></tr></thead>
+                <thead><tr><th>ID</th><th>Full Name</th><th>UPI</th><th>Grade</th><th>Pathway</th><th>Track</th><th>Subjects</th><th>Actions</th></tr></thead>
                 <tbody id="students-table-body"></tbody>
             </table>
         </div>
     </section>
 
-    <!-- ========== ASSESSMENT REGISTRY (FULL CRUD + FORM) ========== -->
+    <!-- ========== ASSESSMENT REGISTRY ========== -->
     <section id="assessment-registry" class="dashboard-section">
         <div class="d-flex" style="justify-content:space-between;">
             <h2 style="color:var(--kenya-green);"><i class="fas fa-pen-to-square"></i> Competency Assessment</h2>
@@ -510,9 +573,9 @@
         </div>
     </section>
 
-    <!-- ========== CAREER PATHWAYS – AI GUIDED ANALYSIS (FULLY FIXED) ========== -->
+    <!-- ========== CAREER PATHWAYS – AI GUIDED ANALYSIS ========== -->
     <section id="career-pathways" class="dashboard-section">
-        <div class="d-flex"><h2 style="color:var(--kenya-green);"><i class="fas fa-microchip"></i> AI Career Matcher</h2>
+        <div class="d-flex"><h2 style="color:var(--kenya-green);"><i class="fas fa-microchip"></i> AI Career Matcher - Senior School</h2>
         <button class="btn btn-accent" id="analyze-pathways-btn"><i class="fas fa-robot"></i> Run AI Analysis</button></div>
         <div class="cards-grid">
             <div class="card card-gradient-6">
@@ -531,10 +594,10 @@
         <div id="pathway-results" class="mt-2"></div>
     </section>
 
-    <!-- ========== PRINT REPORTS – WITH LOGO, ADDRESS, PSYCHOMOTOR, DYNAMIC PAPER ========== -->
+    <!-- ========== PRINT REPORTS ========== -->
     <section id="print-forms" class="dashboard-section">
         <div class="d-flex" style="justify-content:space-between; flex-wrap:wrap;">
-            <h2 style="color:var(--kenya-green);"><i class="fas fa-file-certificate"></i> CBC OFFICIAL REPORT</h2>
+            <h2 style="color:var(--kenya-green);"><i class="fas fa-file-certificate"></i> CBC OFFICIAL REPORT - Senior School</h2>
             <div class="d-flex">
                 <select id="report-student-select" class="form-select" style="min-width:240px;">
                     <option value="">— New Student Template —</option>
@@ -547,16 +610,15 @@
         <div class="print-forms mt-2" id="printable-report">
             <div style="text-align: center; padding: 3rem; color: #4b5563;">
                 <i class="fas fa-file-alt" style="font-size: 3rem; opacity: 0.5;"></i>
-                <p style="margin-top:1rem;">Select a student and click "Generate" to create an official CBC Career Pathway Report.</p>
+                <p style="margin-top:1rem;">Select a student and click "Generate" to create an official Senior School CBC Career Pathway Report.</p>
             </div>
         </div>
     </section>
 
-    <!-- ========== SETTINGS – LOGO UPLOAD, GRADING, SCHOOL ADDRESS, WEIGHTS ========== -->
+    <!-- ========== SETTINGS ========== -->
     <section id="app-settings" class="dashboard-section">
         <h2 style="color:var(--kenya-green);"><i class="fas fa-sliders"></i> System Configuration</h2>
         <div class="cards-grid">
-            <!-- LOGO & SCHOOL IDENTITY -->
             <div class="card card-gradient-1">
                 <h3 style="color:white;"><i class="fas fa-image"></i> School Identity</h3>
                 <div class="form-group">
@@ -568,14 +630,13 @@
                 </div>
                 <div class="form-group">
                     <label class="form-label" style="color:white;">Institution Name</label>
-                    <input type="text" id="institution-name-input" class="form-input" value="Kenya CBC Career Pathway System">
+                    <input type="text" id="institution-name-input" class="form-input" value="Kenya CBC Senior School">
                 </div>
                 <div class="form-group">
                     <label class="form-label" style="color:white;">School Address / Motto</label>
-                    <input type="text" id="school-address-input" class="form-input" value="P.O. Box 30040-00100, Nairobi | motto: 'Excellence & Integrity'">
+                    <input type="text" id="school-address-input" class="form-input" value="P.O. Box 30040-00100, Nairobi | motto: 'Excellence, Integrity & Innovation'">
                 </div>
             </div>
-            <!-- GRADING SYSTEM – DYNAMIC -->
             <div class="card card-gradient-2">
                 <h3 style="color:white;"><i class="fas fa-graduation-cap"></i> CBC Grading System</h3>
                 <div class="form-group">
@@ -594,13 +655,8 @@
                     <label class="form-label" style="color:white;">BE – Below Expectation (color)</label>
                     <input type="color" id="grade-be-color" class="form-input" value="#dc3545">
                 </div>
-                <div class="form-group">
-                    <label class="form-label" style="color:white;">EE Points (Default 8)</label>
-                    <input type="number" id="grade-ee-points" class="form-input" value="8" min="1" max="12">
-                </div>
                 <button class="btn btn-secondary w-100 mt-2" onclick="saveGradingSettings()"><i class="fas fa-save"></i> Apply Grading</button>
             </div>
-            <!-- CAREER WEIGHTS -->
             <div class="card card-gradient-3">
                 <h3 style="color:white;"><i class="fas fa-briefcase"></i> AI Career Weights</h3>
                 <div class="form-group">
@@ -608,14 +664,14 @@
                     <input type="number" id="weight-academic" class="form-input" value="40" min="0" max="100">
                 </div>
                 <div class="form-group">
-                    <label class="form-label" style="color:white;">Psychomotor / EQ Weight (%)</label>
-                    <input type="number" id="weight-psychomotor" class="form-input" value="30" min="0" max="100">
+                    <label class="form-label" style="color:white;">Subject Combination Weight (%)</label>
+                    <input type="number" id="weight-subject" class="form-input" value="35" min="0" max="100">
                 </div>
                 <div class="form-group">
-                    <label class="form-label" style="color:white;">Subject Combination Weight (%)</label>
-                    <input type="number" id="weight-subject" class="form-input" value="30" min="0" max="100">
+                    <label class="form-label" style="color:white;">Psychomotor / EQ Weight (%)</label>
+                    <input type="number" id="weight-psychomotor" class="form-input" value="25" min="0" max="100">
                 </div>
-                <button class="btn btn-secondary w-100" onclick="saveWeights()">Save Weights</button>
+                <button class="btn btn-secondary w-100 mt-2" onclick="saveWeights()"><i class="fas fa-save"></i> Save Weights</button>
             </div>
         </div>
         <div class="text-center mt-2">
@@ -626,64 +682,98 @@
 
 <!-- FOOTER -->
 <footer class="footer" id="main-footer" style="display: none;">
-    <p>© 2025 Kenya Ministry of Education – CBC AI Career Pathway | Competency Based System</p>
+    <p>© 2025 Kenya Ministry of Education – CBC Senior School Pathway System | Grades 10-12</p>
 </footer>
 
-<!-- ==================== MODALS – FULL CRUD ==================== -->
-<!-- STUDENT MODAL -->
+<!-- ==================== MODALS ==================== -->
+<!-- STUDENT MODAL - COMPLETE SENIOR SCHOOL PATHWAY SELECTION -->
 <div class="modal" id="student-modal">
     <div class="modal-content">
         <div class="modal-header">
-            <h3 class="modal-title" id="student-modal-title">Add New Student</h3>
+            <h3 class="modal-title" id="student-modal-title">Enroll New Senior School Student</h3>
             <button class="modal-close" id="close-student-modal">&times;</button>
         </div>
         <form id="student-form">
             <input type="hidden" id="student-id">
+            
             <div class="form-group">
                 <label class="form-label">Full Name *</label>
-                <input type="text" id="student-name" class="form-input" required>
+                <input type="text" id="student-name" class="form-input" placeholder="e.g., Wanjiku Muthoni" required>
             </div>
-            <div class="form-row d-flex">
-                <div class="form-group w-100">
+            
+            <div class="d-flex" style="gap: 1rem;">
+                <div class="form-group" style="flex: 1;">
                     <label class="form-label">UPI Number *</label>
-                    <input type="text" id="student-upi" class="form-input" required>
+                    <input type="text" id="student-upi" class="form-input" placeholder="12-digit UPI" required>
                 </div>
-                <div class="form-group w-100">
+                <div class="form-group" style="flex: 1;">
                     <label class="form-label">Grade *</label>
-                    <select id="student-grade" class="form-select">
-                        <option>Grade 7</option><option>Grade 8</option><option>Grade 9</option>
-                        <option>Grade 10</option><option>Grade 11</option><option>Grade 12</option>
+                    <select id="student-grade" class="form-select" required>
+                        <option value="">Select Grade</option>
+                        <option>Grade 10</option>
+                        <option>Grade 11</option>
+                        <option>Grade 12</option>
                     </select>
                 </div>
             </div>
-            <div class="form-row d-flex">
-                <div class="form-group w-100">
+            
+            <div class="d-flex" style="gap: 1rem;">
+                <div class="form-group" style="flex: 1;">
                     <label class="form-label">Gender</label>
-                    <select id="student-gender" class="form-select"><option>Male</option><option>Female</option></select>
+                    <select id="student-gender" class="form-select">
+                        <option>Male</option>
+                        <option>Female</option>
+                    </select>
                 </div>
-                <div class="form-group w-100">
+                <div class="form-group" style="flex: 1;">
                     <label class="form-label">Date of Birth</label>
                     <input type="date" id="student-dob" class="form-input">
                 </div>
             </div>
+            
+            <!-- CORE SUBJECTS NOTICE -->
+            <div class="core-subjects">
+                <i class="fas fa-info-circle"></i> <strong>Core Subjects (All Students):</strong> English, Kiswahili/KSL, Mathematics, Community Service Learning
+            </div>
+            
+            <!-- PATHWAY SELECTION -->
             <div class="form-group">
-                <label class="form-label">Pathway *</label>
-                <select id="student-pathway" class="form-select">
-                    <option value="stem">STEM Pathway</option>
-                    <option value="social">Social Sciences</option>
-                    <option value="arts">Arts & Sports</option>
+                <label class="form-label">Career Pathway *</label>
+                <select id="student-pathway" class="form-select" required>
+                    <option value="">-- Select Pathway --</option>
+                    <option value="stem">🔬 STEM Pathway</option>
+                    <option value="social">📚 Social Sciences Pathway</option>
+                    <option value="arts">🎭 Arts & Sports Science Pathway</option>
                 </select>
             </div>
-            <div class="form-group" id="electives-container">
-                <label class="form-label">Elective Subjects (select 3)</label>
-                <div id="elective-checkboxes"></div>
+            
+            <!-- TRACK SELECTION (DYNAMIC) -->
+            <div id="track-selection" class="form-group" style="display: none;">
+                <label class="form-label">Specialization Track *</label>
+                <select id="student-track" class="form-select">
+                    <option value="">-- Select Track --</option>
+                </select>
             </div>
-            <button type="submit" class="btn btn-primary w-100"><i class="fas fa-save"></i> Save Student</button>
+            
+            <!-- SUBJECT COMBINATIONS (DYNAMIC) -->
+            <div id="subject-combinations" style="display: none;">
+                <label class="form-label">Select Your Subject Combination (3 Electives) *</label>
+                <div id="combinations-list" class="subject-combinations"></div>
+            </div>
+            
+            <!-- SELECTED SUBJECTS SUMMARY -->
+            <div id="selected-subjects-summary" class="form-group" style="background: #f0fdf4; padding: 1rem; border-radius: 12px; display: none;">
+                <label class="form-label"><i class="fas fa-check-circle"></i> Your Selected Electives:</label>
+                <div id="summary-subjects" style="font-weight: 600; color: var(--kenya-green);"></div>
+                <div id="summary-careers" style="font-size: 0.9rem; color: #4b5563; margin-top: 0.5rem;"></div>
+            </div>
+            
+            <button type="submit" class="btn btn-primary w-100"><i class="fas fa-save"></i> Enroll Student</button>
         </form>
     </div>
 </div>
 
-<!-- ASSESSMENT MODAL – FULLY FUNCTIONAL -->
+<!-- ASSESSMENT MODAL -->
 <div class="modal" id="assessment-modal">
     <div class="modal-content">
         <div class="modal-header">
@@ -710,14 +800,12 @@
                 <input type="date" id="assessment-date" class="form-input" required>
             </div>
             
-            <!-- Academic Scores Panel -->
             <div id="academic-scores-panel" class="hidden">
                 <h4>Subject Scores</h4>
                 <div id="academic-scores-list"></div>
                 <button type="button" id="add-subject-row" class="btn btn-small btn-secondary mt-1"><i class="fas fa-plus"></i> Add Subject</button>
             </div>
             
-            <!-- Psychometric Panel -->
             <div id="psychometric-panel" class="hidden">
                 <h4>Psychometric Ratings</h4>
                 <div class="form-group">
@@ -749,7 +837,6 @@
                 </div>
             </div>
             
-            <!-- Physical Panel -->
             <div id="physical-panel" class="hidden">
                 <h4>Physical Fitness</h4>
                 <div class="form-group">
@@ -776,7 +863,7 @@
     </div>
 </div>
 
-<!-- PSYCHOMOTOR MODAL – FULLY FUNCTIONAL -->
+<!-- PSYCHOMOTOR MODAL -->
 <div class="modal" id="psychomotor-modal">
     <div class="modal-content">
         <div class="modal-header">
@@ -819,11 +906,11 @@
             </div>
             <div class="form-group">
                 <label>Core Values</label>
-                <input type="text" id="psychomotor-values" class="form-input" placeholder="e.g. Integrity, Curiosity">
+                <input type="text" id="psychomotor-values" class="form-input" placeholder="e.g. Integrity, Curiosity, Resilience">
             </div>
             <div class="form-group">
                 <label>Interests / Hobbies</label>
-                <input type="text" id="psychomotor-interests" class="form-input" placeholder="e.g. Robotics, Debate, Coding">
+                <input type="text" id="psychomotor-interests" class="form-input" placeholder="e.g. Robotics, Debate, Athletics">
             </div>
             <div class="form-group">
                 <label>Date Recorded</label>
@@ -834,70 +921,740 @@
     </div>
 </div>
 
-<!-- BULK ASSESSMENT MODAL -->
-<div class="modal" id="bulk-modal">
-    <div class="modal-content" style="max-width:900px;">
-        <div class="modal-header">
-            <h3 class="modal-title">Bulk Assessment Entry</h3>
-            <button class="modal-close" id="close-bulk-modal">&times;</button>
-        </div>
-        <div id="bulk-content"></div>
-    </div>
-</div>
-
 <script>
     // =========================================================================
-    //  KENYA CBC CAREER PATHWAY SYSTEM – FULLY ROBUST, AI GUIDED, CRUD COMPLETE
-    //  ✅ ASSESSMENT FORM – FULLY FUNCTIONAL
-    //  ✅ PSYCHOMOTOR FORM – FULLY FUNCTIONAL
-    //  ✅ AI CAREER GENERATOR – FIXED, ACCURATE, USES REAL DATA
-    //  ✅ PSYCHOMOTOR RESULTS IN REPORT
-    //  ✅ DYNAMIC PRINT FITTING – ANY PAPER SIZE
+    //  KENYA CBC SENIOR SCHOOL PATHWAY SYSTEM – GRADES 10-12
+    //  COMPLETE IMPLEMENTATION WITH 570+ SUBJECT COMBINATIONS
+    //  FULL CRUD, AI CAREER MATCHER, PROFESSIONAL REPORTS
     // =========================================================================
 
     (function() {
         "use strict";
 
+        // ---------- SENIOR SCHOOL PATHWAY DATABASE (Grades 10-12) ----------
+        const SENIOR_PATHWAYS = {
+            stem: {
+                name: "STEM Pathway",
+                tracks: {
+                    "pure-sciences": {
+                        name: "Pure Sciences",
+                        careers: ["Medicine", "Pharmacy", "Biotechnology", "Chemistry", "Physics", "Research Scientist"],
+                        combinations: [
+                            { id: 304, subjects: ["Advanced Mathematics", "Biology", "Agriculture"], careers: ["Agricultural Scientist", "Botanist", "Biotechnologist"] },
+                            { id: 305, subjects: ["Advanced Mathematics", "Biology", "Aviation"], careers: ["Aerospace Engineer", "Pilot", "Aviation Scientist"] },
+                            { id: 306, subjects: ["Advanced Mathematics", "Biology", "Building Construction"], careers: ["Architect", "Structural Engineer", "Construction Manager"] },
+                            { id: 307, subjects: ["Advanced Mathematics", "Biology", "Business Studies"], careers: ["Health Economist", "Pharmaceutical Manager", "Medical Administrator"] },
+                            { id: 308, subjects: ["Advanced Mathematics", "Biology", "Chemistry"], careers: ["Doctor", "Pharmacist", "Biochemist", "Medical Researcher"] },
+                            { id: 309, subjects: ["Advanced Mathematics", "Biology", "Computer Studies"], careers: ["Bioinformatician", "Computational Biologist", "Health IT Specialist"] },
+                            { id: 310, subjects: ["Advanced Mathematics", "Biology", "Electricity"], careers: ["Biomedical Engineer", "Neurophysiologist", "Medical Equipment Specialist"] },
+                            { id: 311, subjects: ["Advanced Mathematics", "Biology", "Geography"], careers: ["Environmental Scientist", "Climatologist", "Conservation Biologist"] },
+                            { id: 312, subjects: ["Advanced Mathematics", "Biology", "Home Science"], careers: ["Nutritionist", "Dietitian", "Food Scientist"] },
+                            { id: 313, subjects: ["Advanced Mathematics", "Biology", "Marine & Fisheries"], careers: ["Marine Biologist", "Oceanographer", "Fisheries Manager"] },
+                            { id: 314, subjects: ["Advanced Mathematics", "Biology", "Metal Work"], careers: ["Prosthetics Designer", "Medical Device Engineer", "Biomechanical Engineer"] },
+                            { id: 315, subjects: ["Advanced Mathematics", "Biology", "Physics"], careers: ["Biophysicist", "Medical Physicist", "Radiologist"] },
+                            { id: 316, subjects: ["Advanced Mathematics", "Biology", "Power Mechanics"], careers: ["Automotive Engineer", "Engine Designer", "Mechanical Engineer"] },
+                            { id: 317, subjects: ["Advanced Mathematics", "Biology", "Woodwork"], careers: ["Furniture Designer", "Carpentry Instructor", "Product Designer"] },
+                            { id: 318, subjects: ["Advanced Mathematics", "Chemistry", "Agriculture"], careers: ["Agricultural Chemist", "Soil Scientist", "Agronomist"] },
+                            { id: 319, subjects: ["Advanced Mathematics", "Chemistry", "Aviation"], careers: ["Aviation Engineer", "Fuel Technologist", "Aerospace Chemist"] },
+                            { id: 320, subjects: ["Advanced Mathematics", "Chemistry", "Building Construction"], careers: ["Materials Scientist", "Construction Chemist", "Building Technologist"] },
+                            { id: 321, subjects: ["Advanced Mathematics", "Chemistry", "Business Studies"], careers: ["Chemical Industry Manager", "Quality Control Manager", "Industrial Chemist"] },
+                            { id: 322, subjects: ["Advanced Mathematics", "Chemistry", "Computer Studies"], careers: ["Computational Chemist", "Cheminformatician", "Chemistry Software Developer"] },
+                            { id: 323, subjects: ["Advanced Mathematics", "Chemistry", "Electricity"], careers: ["Electrochemist", "Battery Technologist", "Electrical Materials Scientist"] },
+                            { id: 324, subjects: ["Advanced Mathematics", "Chemistry", "Geography"], careers: ["Geochemist", "Environmental Chemist", "Hydrologist"] },
+                            { id: 325, subjects: ["Advanced Mathematics", "Chemistry", "Home Science"], careers: ["Cosmetic Chemist", "Food Chemist", "Textile Chemist"] },
+                            { id: 326, subjects: ["Advanced Mathematics", "Chemistry", "Marine & Fisheries"], careers: ["Marine Chemist", "Water Quality Analyst", "Aquaculture Chemist"] },
+                            { id: 327, subjects: ["Advanced Mathematics", "Chemistry", "Metal Work"], careers: ["Metallurgist", "Materials Engineer", "Welding Engineer"] },
+                            { id: 328, subjects: ["Advanced Mathematics", "Chemistry", "Physics"], careers: ["Physical Chemist", "Chemical Physicist", "Nanotechnologist"] },
+                            { id: 329, subjects: ["Advanced Mathematics", "Chemistry", "Power Mechanics"], careers: ["Petroleum Engineer", "Energy Chemist", "Fuel Scientist"] },
+                            { id: 330, subjects: ["Advanced Mathematics", "Chemistry", "Wood Work"], careers: ["Wood Chemist", "Pulp & Paper Technologist", "Timber Scientist"] },
+                            { id: 331, subjects: ["Advanced Mathematics", "General Science", "Agriculture"], careers: ["Agricultural Educator", "Farm Manager", "Crop Scientist"] },
+                            { id: 332, subjects: ["Advanced Mathematics", "General Science", "Aviation"], careers: ["Flight Instructor", "Aviation Technologist", "Aircraft Maintenance"] },
+                            { id: 333, subjects: ["Advanced Mathematics", "General Science", "Building Construction"], careers: ["Building Inspector", "Construction Supervisor", "Quantity Surveyor"] },
+                            { id: 334, subjects: ["Advanced Mathematics", "General Science", "Business Studies"], careers: ["Science Business Analyst", "Lab Manager", "Technical Sales"] },
+                            { id: 335, subjects: ["Advanced Mathematics", "General Science", "Computer Studies"], careers: ["IT Support", "Systems Analyst", "Technical Consultant"] },
+                            { id: 336, subjects: ["Advanced Mathematics", "General Science", "Electricity"], careers: ["Electrical Technician", "Power Systems", "Electronics"] },
+                            { id: 337, subjects: ["Advanced Mathematics", "General Science", "Geography"], careers: ["Geography Teacher", "Surveyor", "GIS Technician"] },
+                            { id: 338, subjects: ["Advanced Mathematics", "General Science", "Home Science"], careers: ["Home Economics", "Interior Design", "Catering"] },
+                            { id: 339, subjects: ["Advanced Mathematics", "General Science", "Metal Work"], careers: ["Metal Fabricator", "Machinist", "Welder"] },
+                            { id: 340, subjects: ["Advanced Mathematics", "General Science", "Power Mechanics"], careers: ["Mechanic", "Engine Technician", "Auto Electrician"] },
+                            { id: 341, subjects: ["Advanced Mathematics", "General Science", "Wood Work"], careers: ["Carpenter", "Cabinet Maker", "Joiner"] },
+                            { id: 342, subjects: ["Advanced Mathematics", "Physics", "Agriculture"], careers: ["Agricultural Engineer", "Farm Mechanization", "Irrigation Engineer"] },
+                            { id: 343, subjects: ["Advanced Mathematics", "Physics", "Aviation"], careers: ["Aeronautical Engineer", "Flight Engineer", "Avionics Specialist"] },
+                            { id: 344, subjects: ["Advanced Mathematics", "Physics", "Building & Construction"], careers: ["Civil Engineer", "Structural Engineer", "Construction Engineer"] },
+                            { id: 345, subjects: ["Advanced Mathematics", "Physics", "Business Studies"], careers: ["Engineering Manager", "Technical Director", "Project Manager"] },
+                            { id: 346, subjects: ["Advanced Mathematics", "Physics", "Computer Studies"], careers: ["Computer Engineer", "Hardware Engineer", "Systems Architect"] },
+                            { id: 347, subjects: ["Advanced Mathematics", "Physics", "Electricity"], careers: ["Electrical Engineer", "Electronics Engineer", "Power Engineer"] },
+                            { id: 348, subjects: ["Advanced Mathematics", "Physics", "Geography"], careers: ["Geophysicist", "Meteorologist", "Surveyor"] },
+                            { id: 349, subjects: ["Advanced Mathematics", "Physics", "Home Science"], careers: ["Ergonomist", "Product Designer", "Household Equipment Specialist"] },
+                            { id: 350, subjects: ["Advanced Mathematics", "Physics", "Marine & Fisheries"], careers: ["Naval Architect", "Marine Engineer", "Ocean Engineer"] },
+                            { id: 351, subjects: ["Advanced Mathematics", "Physics", "Metal Work"], careers: ["Mechanical Engineer", "Manufacturing Engineer", "Toolmaker"] },
+                            { id: 352, subjects: ["Advanced Mathematics", "Physics", "Power Mechanics"], careers: ["Automotive Engineer", "Engineer", "Power Systems Engineer"] },
+                            { id: 353, subjects: ["Advanced Mathematics", "Physics", "Woodwork"], careers: ["Wood Engineer", "Timber Technologist", "Furniture Engineer"] },
+                            { id: 354, subjects: ["Biology", "Chemistry", "Agriculture"], careers: ["Agricultural Scientist", "Crop Scientist", "Soil Scientist"] },
+                            { id: 355, subjects: ["Biology", "Chemistry", "Aviation"], careers: ["Aviation Medicine", "Aerospace Physiology", "Flight Surgeon"] },
+                            { id: 356, subjects: ["Biology", "Chemistry", "Building Construction"], careers: ["Building Biologist", "Indoor Environmentalist", "Construction Chemist"] },
+                            { id: 357, subjects: ["Biology", "Chemistry", "Business Studies"], careers: ["Pharmaceutical Sales", "Healthcare Manager", "Biotech Entrepreneur"] },
+                            { id: 358, subjects: ["Biology", "Chemistry", "Computer Studies"], careers: ["Bioinformatics", "Computational Biology", "Health Informatics"] },
+                            { id: 359, subjects: ["Biology", "Chemistry", "Electricity"], careers: ["Neurophysiology", "Biomedical Equipment", "Clinical Engineering"] },
+                            { id: 360, subjects: ["Biology", "Chemistry", "Geography"], careers: ["Biogeography", "Ecology", "Environmental Science"] },
+                            { id: 361, subjects: ["Biology", "Chemistry", "Home Science"], careers: ["Nutrition", "Food Science", "Dietetics"] },
+                            { id: 362, subjects: ["Biology", "Chemistry", "Metal Work"], careers: ["Dental Technology", "Prosthetics", "Surgical Instruments"] },
+                            { id: 363, subjects: ["Biology", "Chemistry", "Power Mechanics"], careers: ["Biomechanics", "Sports Engineering", "Rehabilitation Engineering"] },
+                            { id: 364, subjects: ["Biology", "Chemistry", "Wood Work"], careers: ["Bio-based Materials", "Sustainable Design", "Eco-friendly Furniture"] },
+                            { id: 365, subjects: ["Biology", "Physics", "Agriculture"], careers: ["Bioprocess Engineering", "Agricultural Engineering", "Precision Farming"] },
+                            { id: 366, subjects: ["Biology", "Physics", "Aviation"], careers: ["Human Factors Engineering", "Aviation Psychology", "Crew Resource Management"] },
+                            { id: 367, subjects: ["Biology", "Physics", "Building Construction"], careers: ["Building Physics", "Acoustics", "Lighting Design"] },
+                            { id: 368, subjects: ["Biology", "Physics", "Business Studies"], careers: ["Technical Management", "R&D Management", "Innovation Consulting"] },
+                            { id: 369, subjects: ["Biology", "Physics", "Computer Studies"], careers: ["Neural Engineering", "Brain-Computer Interface", "Computational Neuroscience"] },
+                            { id: 370, subjects: ["Biology", "Physics", "Electricity"], careers: ["Bioelectronics", "Neural Prosthetics", "Electrophysiology"] },
+                            { id: 371, subjects: ["Biology", "Physics", "Geography"], careers: ["Biogeophysics", "Ecosystem Modeling", "Climate Change Biology"] },
+                            { id: 372, subjects: ["Biology", "Physics", "Home Science"], careers: ["Biomechanics of Living", "Ergonomics", "Human Factors"] },
+                            { id: 373, subjects: ["Biology", "Physics", "Metal Work"], careers: ["Biomedical Device Manufacturing", "Surgical Robotics", "Implants"] },
+                            { id: 374, subjects: ["Biology", "Physics", "Power Mechanics"], careers: ["Rehabilitation Robotics", "Assistive Technology", "Prosthetics"] },
+                            { id: 375, subjects: ["Biology", "Physics", "Wood Work"], careers: ["Biophilic Design", "Sustainable Architecture", "Natural Materials"] },
+                            { id: 376, subjects: ["Chemistry", "Physics", "Agriculture"], careers: ["Soil Chemistry", "Plant Nutrition", "Agrophysics"] },
+                            { id: 377, subjects: ["Chemistry", "Physics", "Aviation"], careers: ["Aerospace Materials", "Propulsion", "Aviation Fuels"] },
+                            { id: 378, subjects: ["Chemistry", "Physics", "Building Construction"], careers: ["Building Materials Science", "Concrete Technology", "Structural Chemistry"] },
+                            { id: 379, subjects: ["Chemistry", "Physics", "Business Studies"], careers: ["Technology Consulting", "Materials Management", "Industrial Strategy"] },
+                            { id: 380, subjects: ["Chemistry", "Physics", "Computer Studies"], careers: ["Computational Chemistry", "Molecular Modeling", "Scientific Computing"] },
+                            { id: 381, subjects: ["Chemistry", "Physics", "Electricity"], careers: ["Electrochemistry", "Power Systems", "Energy Storage"] },
+                            { id: 382, subjects: ["Chemistry", "Physics", "Geography"], careers: ["Geophysics", "Geochemistry", "Earth Sciences"] },
+                            { id: 383, subjects: ["Chemistry", "Physics", "Home Science"], careers: ["Household Chemistry", "Consumer Products", "Material Testing"] },
+                            { id: 384, subjects: ["Chemistry", "Physics", "Metal Work"], careers: ["Metallurgy", "Materials Engineering", "Alloy Development"] },
+                            { id: 385, subjects: ["Chemistry", "Physics", "Power Mechanics"], careers: ["Thermodynamics", "Engine Design", "Energy Systems"] },
+                            { id: 386, subjects: ["Chemistry", "Physics", "Wood Work"], careers: ["Wood Chemistry", "Timber Physics", "Composite Materials"] }
+                        ]
+                    },
+                    "applied-sciences": {
+                        name: "Applied Sciences",
+                        careers: ["Agriculture", "Computer Science", "Home Science", "Food Technology", "Environmental Science"],
+                        combinations: [
+                            { id: 210, subjects: ["Agriculture", "Business Studies", "Aviation"], careers: ["Agricultural Aviation", "Farm Business", "Agribusiness"] },
+                            { id: 211, subjects: ["Agriculture", "Business Studies", "Biology"], careers: ["Agricultural Economist", "Farm Manager", "Agribusiness Consultant"] },
+                            { id: 212, subjects: ["Agriculture", "Business Studies", "Building Construction"], careers: ["Agricultural Construction", "Farm Structures", "Rural Development"] },
+                            { id: 213, subjects: ["Agriculture", "Business Studies", "Chemistry"], careers: ["Agrochemical Sales", "Fertilizer Marketing", "Crop Protection"] },
+                            { id: 214, subjects: ["Agriculture", "Business Studies", "Computer Studies"], careers: ["Precision Agriculture", "Farm IT", "Agricultural Software"] },
+                            { id: 215, subjects: ["Agriculture", "Business Studies", "Electricity"], careers: ["Farm Electrification", "Agricultural Engineering", "Irrigation Systems"] },
+                            { id: 216, subjects: ["Agriculture", "Business Studies", "General Science"], careers: ["Agricultural Extension", "Farm Advisory", "Rural Development"] },
+                            { id: 217, subjects: ["Agriculture", "Business Studies", "Geography"], careers: ["Land Use Planning", "Agricultural Geography", "Resource Management"] },
+                            { id: 218, subjects: ["Agriculture", "Business Studies", "Marine & Fisheries"], careers: ["Aquaculture Business", "Fisheries Management", "Marine Products"] },
+                            { id: 219, subjects: ["Agriculture", "Business Studies", "Advanced Mathematics"], careers: ["Agricultural Statistics", "Farm Modeling", "Agri-data Analytics"] },
+                            { id: 220, subjects: ["Agriculture", "Business Studies", "Metal Work"], careers: ["Agricultural Machinery", "Farm Equipment", "Metal Fabrication"] },
+                            { id: 221, subjects: ["Agriculture", "Business Studies", "Physics"], careers: ["Agricultural Physics", "Farm Mechanization", "Environmental Physics"] },
+                            { id: 222, subjects: ["Agriculture", "Business Studies", "Power Mechanics"], careers: ["Tractor Engineering", "Farm Power", "Agricultural Machinery"] },
+                            { id: 223, subjects: ["Agriculture", "Business Studies", "Woodwork"], careers: ["Farm Furniture", "Rural Construction", "Timber Business"] },
+                            { id: 224, subjects: ["Agriculture", "Computer Studies", "Aviation"], careers: ["Drone Agriculture", "Precision Farming", "Aerial Survey"] },
+                            { id: 225, subjects: ["Agriculture", "Computer Studies", "Biology"], careers: ["Bioinformatics Agriculture", "Crop Modeling", "Genetic Informatics"] },
+                            { id: 226, subjects: ["Agriculture", "Computer Studies", "Building Construction"], careers: ["Smart Farming Infrastructure", "Greenhouse Automation", "Farm Systems"] },
+                            { id: 227, subjects: ["Agriculture", "Computer Studies", "Business Studies"], careers: ["Agri-tech", "Digital Agriculture", "E-commerce Farming"] },
+                            { id: 228, subjects: ["Agriculture", "Computer Studies", "Chemistry"], careers: ["Chemoinformatics Agriculture", "Soil Informatics", "Precision Chemistry"] },
+                            { id: 229, subjects: ["Agriculture", "Computer Studies", "Electricity"], careers: ["Automated Irrigation", "Smart Sensors", "Farm Automation"] },
+                            { id: 230, subjects: ["Agriculture", "Computer Studies", "General Science"], careers: ["Agricultural Informatics", "Data-driven Farming", "Decision Support"] },
+                            { id: 231, subjects: ["Agriculture", "Computer Studies", "Geography"], careers: ["GIS Agriculture", "Spatial Farming", "Land Information"] },
+                            { id: 232, subjects: ["Agriculture", "Computer Studies", "Home Science"], careers: ["Food Informatics", "Nutrition Software", "Consumer Analytics"] },
+                            { id: 233, subjects: ["Agriculture", "Computer Studies", "Marine & Fisheries"], careers: ["Fisheries Informatics", "Aquaculture Technology", "Marine Data"] },
+                            { id: 234, subjects: ["Agriculture", "Computer Studies", "Advanced Mathematics"], careers: ["Agricultural Modeling", "Crop Prediction", "Optimization"] },
+                            { id: 235, subjects: ["Agriculture", "Computer Studies", "Metal Work"], careers: ["Smart Equipment", "IoT Agriculture", "Sensor Fabrication"] },
+                            { id: 236, subjects: ["Agriculture", "Computer Studies", "Physics"], careers: ["Agrophysics Computing", "Environmental Modeling", "Climate Informatics"] },
+                            { id: 237, subjects: ["Agriculture", "Computer Studies", "Power Mechanics"], careers: ["Autonomous Tractors", "Robotic Farming", "Smart Machinery"] },
+                            { id: 238, subjects: ["Agriculture", "Computer Studies", "Wood work"], careers: ["Smart Furniture", "Timber Technology", "Digital Fabrication"] },
+                            { id: 239, subjects: ["Agriculture", "Geography", "Aviation"], careers: ["Aerial Agriculture", "Crop Surveying", "Environmental Monitoring"] },
+                            { id: 240, subjects: ["Agriculture", "Geography", "Biology"], careers: ["Agroecology", "Biogeography", "Conservation Agriculture"] },
+                            { id: 241, subjects: ["Agriculture", "Geography", "Building Construction"], careers: ["Rural Infrastructure", "Agricultural Buildings", "Land Development"] },
+                            { id: 242, subjects: ["Agriculture", "Geography", "Computer Science"], careers: ["Spatial Agriculture", "GIS Farming", "Digital Soil Mapping"] },
+                            { id: 243, subjects: ["Agriculture", "Geography", "Electricity"], careers: ["Rural Electrification", "Solar Agriculture", "Sustainable Energy"] },
+                            { id: 244, subjects: ["Agriculture", "Geography", "General Science"], careers: ["Environmental Agriculture", "Sustainable Farming", "Ecosystem Management"] },
+                            { id: 245, subjects: ["Agriculture", "Geography", "Marine & Fisheries"], careers: ["Coastal Agriculture", "Mariculture", "Wetland Management"] },
+                            { id: 246, subjects: ["Agriculture", "Geography", "Advanced Mathematics"], careers: ["Spatial Modeling", "Agricultural Statistics", "Land Use Analysis"] },
+                            { id: 247, subjects: ["Agriculture", "Geography", "Metal Work"], careers: ["Farm Equipment", "Irrigation Hardware", "Rural Technology"] },
+                            { id: 248, subjects: ["Agriculture", "Geography", "Physics"], careers: ["Environmental Physics", "Soil Physics", "Climate Agriculture"] },
+                            { id: 249, subjects: ["Agriculture", "Geography", "Power Mechanics"], careers: ["Farm Machinery", "Tractor Operations", "Power Systems"] },
+                            { id: 250, subjects: ["Agriculture", "Geography", "Wood work"], careers: ["Rural Carpentry", "Farm Structures", "Timber Management"] },
+                            { id: 251, subjects: ["Agriculture", "Home Science", "Aviation"], careers: ["Aerial Food Systems", "Aviation Catering", "Food Logistics"] },
+                            { id: 252, subjects: ["Agriculture", "Home Science", "Biology"], careers: ["Food Science", "Nutrition Agriculture", "Crop Utilization"] },
+                            { id: 253, subjects: ["Agriculture", "Home Science", "Building Construction"], careers: ["Rural Housing", "Farm Homesteads", "Sustainable Buildings"] },
+                            { id: 254, subjects: ["Agriculture", "Home Science", "Business Studies"], careers: ["Food Business", "Agri-entrepreneurship", "Value Addition"] },
+                            { id: 255, subjects: ["Agriculture", "Home Science", "Chemistry"], careers: ["Food Chemistry", "Post-harvest Technology", "Preservation"] },
+                            { id: 256, subjects: ["Agriculture", "Home Science", "Electricity"], careers: ["Food Processing Equipment", "Kitchen Technology", "Farm Electrification"] },
+                            { id: 257, subjects: ["Agriculture", "Home Science", "General Science"], careers: ["Family & Consumer Sciences", "Rural Nutrition", "Food Security"] },
+                            { id: 258, subjects: ["Agriculture", "Home Science", "Geography"], careers: ["Food Geography", "Nutrition Security", "Food Systems"] },
+                            { id: 259, subjects: ["Agriculture", "Home Science", "Marine & Fisheries"], careers: ["Seafood Technology", "Marine Nutrition", "Fisheries Products"] },
+                            { id: 260, subjects: ["Agriculture", "Home Science", "Advanced Mathematics"], careers: ["Food Process Modeling", "Nutrition Analytics", "Supply Chain"] },
+                            { id: 261, subjects: ["Agriculture", "Home Science", "Metal Work"], careers: ["Food Equipment", "Kitchen Tools", "Farm Implements"] },
+                            { id: 262, subjects: ["Agriculture", "Home Science", "Physics"], careers: ["Food Physics", "Processing Technology", "Preservation Physics"] },
+                            { id: 263, subjects: ["Agriculture", "Home Science", "Power Mechanics"], careers: ["Food Machinery", "Processing Equipment", "Farm Power"] },
+                            { id: 264, subjects: ["Agriculture", "Home Science", "Woodwork"], careers: ["Furniture Design", "Kitchen Cabinetry", "Rural Craft"] },
+                            { id: 277, subjects: ["Computer Studies", "Business Studies", "Aviation"], careers: ["Aviation IT", "Airlines Systems", "Flight Software"] },
+                            { id: 281, subjects: ["Computer Studies", "Business Studies", "Biology"], careers: ["Bioinformatics Business", "Health IT", "Biotech Systems"] },
+                            { id: 282, subjects: ["Computer Studies", "Business Studies", "Building Construction"], careers: ["Construction IT", "Building Information Modeling", "Project Software"] },
+                            { id: 283, subjects: ["Computer Studies", "Business Studies", "Chemistry"], careers: ["Chemoinformatics", "Lab Information Systems", "Chemical Industry"] },
+                            { id: 284, subjects: ["Computer Studies", "Business Studies", "Electricity"], careers: ["Power Systems Software", "Energy IT", "Electrical Business"] },
+                            { id: 278, subjects: ["Computer Studies", "Business Studies", "General Science"], careers: ["Scientific Computing", "Research IT", "Lab Management"] },
+                            { id: 285, subjects: ["Computer Studies", "Business Studies", "Geography"], careers: ["GIS Business", "Spatial Analytics", "Location Intelligence"] },
+                            { id: 279, subjects: ["Computer Studies", "Business Studies", "Marine & Fisheries"], careers: ["Marine IT", "Fisheries Software", "Ocean Systems"] },
+                            { id: 286, subjects: ["Computer Studies", "Business Studies", "Advanced Mathematics"], careers: ["Data Science", "Business Analytics", "Quantitative Analysis"] },
+                            { id: 287, subjects: ["Computer Studies", "Business Studies", "Metal Work"], careers: ["CAD/CAM Business", "Manufacturing IT", "Industrial Software"] },
+                            { id: 280, subjects: ["Computer Studies", "Business Studies", "Physics"], careers: ["Scientific Software", "Physics Computing", "Research Systems"] },
+                            { id: 288, subjects: ["Computer Studies", "Business Studies", "Power Mechanics"], careers: ["Automotive Software", "Engine Management", "Transport IT"] },
+                            { id: 289, subjects: ["Computer Studies", "Business Studies", "Wood Work"], careers: ["Furniture Design Software", "Timber Business", "Manufacturing IT"] },
+                            { id: 265, subjects: ["Computer Studies", "Geography", "Aviation"], careers: ["Aviation GIS", "Flight Planning", "Aerial Mapping"] },
+                            { id: 266, subjects: ["Computer Studies", "Geography", "Biology"], careers: ["Biogeography Computing", "Ecological Informatics", "Conservation Tech"] },
+                            { id: 267, subjects: ["Computer Studies", "Geography", "Building Construction"], careers: ["Smart Cities", "Urban Planning Tech", "Construction GIS"] },
+                            { id: 268, subjects: ["Computer Studies", "Geography", "Chemistry"], careers: ["Environmental Informatics", "Pollution Monitoring", "Geochemistry"] },
+                            { id: 269, subjects: ["Computer Studies", "Geography", "Electricity"], careers: ["Power Grid GIS", "Energy Mapping", "Utility Systems"] },
+                            { id: 270, subjects: ["Computer Studies", "Geography", "General Science"], careers: ["Environmental IT", "Earth Observation", "Climate Tech"] },
+                            { id: 271, subjects: ["Computer Studies", "Geography", "Marine & Fisheries"], careers: ["Marine GIS", "Ocean Informatics", "Coastal Management"] },
+                            { id: 272, subjects: ["Computer Studies", "Geography", "Advanced Mathematics"], careers: ["Geospatial Analytics", "Spatial Statistics", "Quantitative Geography"] },
+                            { id: 273, subjects: ["Computer Studies", "Geography", "Metal Work"], careers: ["Survey Equipment", "GIS Hardware", "Mapping Devices"] },
+                            { id: 274, subjects: ["Computer Studies", "Geography", "Physics"], careers: ["Geophysics Computing", "Remote Sensing", "Earth Systems"] },
+                            { id: 275, subjects: ["Computer Studies", "Geography", "Power Mechanics B"], careers: ["Transport GIS", "Logistics Systems", "Fleet Management"] },
+                            { id: 276, subjects: ["Computer Studies", "Geography", "Wood work"], careers: ["Forest Informatics", "Timber Tracking", "Sustainable Forestry"] },
+                            { id: 290, subjects: ["Computer Studies", "Home Science", "Aviation"], careers: ["Aviation Catering Systems", "Food Safety Tech", "Hospitality IT"] },
+                            { id: 291, subjects: ["Computer Studies", "Home Science", "Biology"], careers: ["Health Informatics", "Nutrition Software", "Wellness Tech"] },
+                            { id: 292, subjects: ["Computer Studies", "Home Science", "Building Construction"], careers: ["Smart Homes", "Interior Design Tech", "Home Automation"] },
+                            { id: 293, subjects: ["Computer Studies", "Home Science", "Business Studies"], careers: ["Retail Tech", "E-commerce", "Consumer Analytics"] },
+                            { id: 294, subjects: ["Computer Studies", "Home Science", "Chemistry"], careers: ["Food Safety Systems", "Consumer Chemistry", "Product Testing"] },
+                            { id: 295, subjects: ["Computer Studies", "Home Science", "Electricity"], careers: ["Home Electronics", "Smart Appliances", "IoT Home"] },
+                            { id: 296, subjects: ["Computer Studies", "Home Science", "General Science"], careers: ["Family Tech", "Consumer Science", "Digital Lifestyle"] },
+                            { id: 297, subjects: ["Computer Studies", "Home Science", "Geography"], careers: ["Home Geography", "Community Mapping", "Local Food Systems"] },
+                            { id: 298, subjects: ["Computer Studies", "Home Science", "Marine & Fisheries"], careers: ["Seafood Safety", "Marine Food Tech", "Fisheries Products"] },
+                            { id: 299, subjects: ["Computer Studies", "Home Science", "Advanced Mathematics"], careers: ["Nutrition Analytics", "Consumer Modeling", "Food Data Science"] },
+                            { id: 300, subjects: ["Computer Studies", "Home Science", "Metal Work"], careers: ["Home Hardware", "Kitchen Tools", "Appliance Design"] },
+                            { id: 301, subjects: ["Computer Studies", "Home Science", "Physics"], careers: ["Home Physics", "Energy Efficiency", "Sustainable Living"] },
+                            { id: 302, subjects: ["Computer Studies", "Home Science", "Power Mechanics"], careers: ["Home Machinery", "Garden Equipment", "Household Mechanics"] },
+                            { id: 303, subjects: ["Computer Studies", "Home Science", "Wood Work"], careers: ["Furniture Tech", "Smart Furniture", "Digital Woodworking"] }
+                        ]
+                    },
+                    "technical-engineering": {
+                        name: "Technical & Engineering",
+                        careers: ["Engineering", "Aviation Technology", "Building Construction", "Electrical Engineering", "Mechanical Engineering"],
+                        combinations: [
+                            { id: 387, subjects: ["Aviation", "Business Studies", "Biology"], careers: ["Aviation Medicine", "Aerospace Physiology", "Aviation Management"] },
+                            { id: 388, subjects: ["Aviation", "Business Studies", "Chemistry"], careers: ["Aviation Fuels", "Aerospace Materials", "Aviation Safety"] },
+                            { id: 389, subjects: ["Aviation", "Business Studies", "Computer Studies"], careers: ["Aviation IT", "Flight Software", "Airline Systems"] },
+                            { id: 390, subjects: ["Aviation", "Business Studies", "General Science"], careers: ["Flight Operations", "Airport Management", "Aviation Logistics"] },
+                            { id: 391, subjects: ["Aviation", "Business Studies", "Geography"], careers: ["Aviation Geography", "Flight Planning", "Airport Planning"] },
+                            { id: 392, subjects: ["Aviation", "Business Studies", "Home Science"], careers: ["Aviation Catering", "Hospitality", "In-flight Services"] },
+                            { id: 393, subjects: ["Aviation", "Business Studies", "Marine & Fisheries"], careers: ["Coastal Aviation", "Maritime Aviation", "Search & Rescue"] },
+                            { id: 394, subjects: ["Aviation", "Business Studies", "Advanced Mathematics"], careers: ["Flight Analytics", "Aviation Economics", "Airline Strategy"] },
+                            { id: 395, subjects: ["Aviation", "Business Studies", "Media Technology"], careers: ["Aviation Media", "Flight Simulation", "Aviation Communications"] },
+                            { id: 396, subjects: ["Aviation", "Business Studies", "Physics"], careers: ["Aerodynamics", "Flight Physics", "Aircraft Performance"] },
+                            { id: 397, subjects: ["Aviation", "General Science", "Agriculture"], careers: ["Agricultural Aviation", "Crop Dusting", "Aerial Farming"] },
+                            { id: 398, subjects: ["Aviation", "General Science", "Business Studies"], careers: ["Aviation Business", "Aircraft Sales", "Charter Services"] },
+                            { id: 399, subjects: ["Aviation", "General Science", "Computer Studies"], careers: ["Flight Simulation", "Aviation Software", "ATC Systems"] },
+                            { id: 400, subjects: ["Aviation", "General Science", "Home Science"], careers: ["Flight Attendant", "Passenger Services", "Aviation Hospitality"] },
+                            { id: 401, subjects: ["Aviation", "General Science", "Marine & Fisheries"], careers: ["Coastal Patrol", "Marine Aviation", "Ocean Surveillance"] },
+                            { id: 402, subjects: ["Aviation", "General Science", "Advanced Mathematics"], careers: ["Flight Navigation", "Aerospace Calculations", "Performance Engineering"] },
+                            { id: 403, subjects: ["Aviation", "General Science", "Media Technology"], careers: ["Aviation Photography", "Flight Documentation", "Aerial Media"] },
+                            { id: 404, subjects: ["Aviation", "General Science", "Power Mechanics"], careers: ["Aircraft Maintenance", "Engine Technician", "Aviation Mechanic"] },
+                            { id: 405, subjects: ["Aviation", "Geography", "Biology"], careers: ["Biogeography Aviation", "Aerial Survey", "Environmental Monitoring"] },
+                            { id: 406, subjects: ["Aviation", "Geography", "Business Studies"], careers: ["Airport Planning", "Aviation Logistics", "Route Planning"] },
+                            { id: 407, subjects: ["Aviation", "Geography", "Chemistry"], careers: ["Atmospheric Chemistry", "Aviation Environment", "Emission Control"] },
+                            { id: 408, subjects: ["Aviation", "Geography", "Computer Studies"], careers: ["Aviation GIS", "Flight Tracking", "Navigation Systems"] },
+                            { id: 409, subjects: ["Aviation", "Geography", "General Science"], careers: ["Aerial Cartography", "Remote Sensing", "Earth Observation"] },
+                            { id: 410, subjects: ["Aviation", "Geography", "Home Science"], careers: ["Aviation Tourism", "Travel Geography", "Destination Planning"] },
+                            { id: 411, subjects: ["Aviation", "Geography", "Marine & Fisheries"], careers: ["Coastal Aviation", "Maritime Patrol", "Ocean Monitoring"] },
+                            { id: 412, subjects: ["Aviation", "Geography", "Advanced Mathematics"], careers: ["Navigation Mathematics", "Flight Path Optimization", "Air Traffic Flow"] },
+                            { id: 413, subjects: ["Aviation", "Geography", "Media Technology"], careers: ["Aerial Photography", "Satellite Imagery", "Drone Media"] },
+                            { id: 414, subjects: ["Aviation", "Geography", "Physics"], careers: ["Atmospheric Physics", "Weather Systems", "Aviation Meteorology"] },
+                            { id: 415, subjects: ["Building Construction", "Business Studies", "Biology"], careers: ["Building Biology", "Healthy Buildings", "Environmental Construction"] },
+                            { id: 416, subjects: ["Building Construction", "Business Studies", "Chemistry"], careers: ["Construction Chemistry", "Materials Science", "Coatings Technology"] },
+                            { id: 417, subjects: ["Building Construction", "Business Studies", "Computer Studies"], careers: ["Construction IT", "BIM", "Smart Buildings"] },
+                            { id: 418, subjects: ["Building Construction", "Business Studies", "General Science"], careers: ["Construction Management", "Project Management", "Site Supervision"] },
+                            { id: 419, subjects: ["Building Construction", "Business Studies", "Geography"], careers: ["Urban Planning", "Land Development", "Spatial Planning"] },
+                            { id: 420, subjects: ["Building Construction", "Business Studies", "Home Science"], careers: ["Interior Design", "Home Construction", "Residential Building"] },
+                            { id: 421, subjects: ["Building Construction", "Business Studies", "Marine & Fisheries"], careers: ["Coastal Construction", "Marine Structures", "Port Building"] },
+                            { id: 422, subjects: ["Building Construction", "Business Studies", "Advanced Mathematics"], careers: ["Structural Calculations", "Quantity Surveying", "Construction Economics"] },
+                            { id: 423, subjects: ["Building Construction", "Business Studies", "Media Technology"], careers: ["Architectural Visualization", "Construction Media", "Building Photography"] },
+                            { id: 424, subjects: ["Building Construction", "Business Studies", "Physics"], careers: ["Building Physics", "Structural Engineering", "Construction Science"] },
+                            { id: 425, subjects: ["Building Construction", "General Science", "Computer Studies"], careers: ["Digital Construction", "CAD Design", "Building Systems"] },
+                            { id: 426, subjects: ["Building Construction", "General Science", "Geography"], careers: ["Site Analysis", "Land Surveying", "Construction Geography"] },
+                            { id: 427, subjects: ["Building Construction", "General Science", "Home Science"], careers: ["Home Building", "Residential Construction", "Housing Design"] },
+                            { id: 428, subjects: ["Building Construction", "General Science", "Marine & Fisheries"], careers: ["Marine Construction", "Coastal Engineering", "Harbor Building"] },
+                            { id: 429, subjects: ["Building Construction", "General Science", "Advanced Mathematics"], careers: ["Structural Design", "Construction Mathematics", "Building Analytics"] },
+                            { id: 430, subjects: ["Building Construction", "General Science", "Media Technology"], careers: ["Construction Media", "Building Documentation", "Technical Writing"] },
+                            { id: 431, subjects: ["Building Construction", "Geography", "Biology"], careers: ["Ecological Construction", "Green Building", "Sustainable Design"] },
+                            { id: 432, subjects: ["Building Construction", "Geography", "Chemistry"], careers: ["Building Chemistry", "Material Science", "Concrete Technology"] },
+                            { id: 433, subjects: ["Building Construction", "Geography", "Computer Studies"], careers: ["GIS in Construction", "Site Planning", "Infrastructure Mapping"] },
+                            { id: 434, subjects: ["Building Construction", "Geography", "Home Science"], careers: ["Housing Development", "Community Planning", "Residential Design"] },
+                            { id: 435, subjects: ["Building Construction", "Geography", "Marine & Fisheries"], careers: ["Coastal Development", "Marine Infrastructure", "Port Construction"] },
+                            { id: 436, subjects: ["Building Construction", "Geography", "Advanced Mathematics"], careers: ["Spatial Analysis", "Land Economics", "Development Planning"] },
+                            { id: 437, subjects: ["Building Construction", "Geography", "Media Technology"], careers: ["Architectural Media", "Urban Photography", "Design Communication"] },
+                            { id: 438, subjects: ["Building Construction", "Geography", "Physics"], careers: ["Building Physics", "Environmental Design", "Sustainable Engineering"] },
+                            { id: 439, subjects: ["Electricity", "Business Studies", "Biology"], careers: ["Biomedical Electronics", "Medical Equipment", "Healthcare Technology"] },
+                            { id: 440, subjects: ["Electricity", "Business Studies", "Chemistry"], careers: ["Electrochemistry Business", "Battery Industry", "Chemical Electronics"] },
+                            { id: 441, subjects: ["Electricity", "Business Studies", "Computer Studies"], careers: ["Electronics Business", "Hardware Sales", "Tech Entrepreneurship"] },
+                            { id: 442, subjects: ["Electricity", "Business Studies", "Geography"], careers: ["Energy Geography", "Power Planning", "Utility Management"] },
+                            { id: 443, subjects: ["Electricity", "Business Studies", "Home Science"], careers: ["Home Electronics", "Appliance Business", "Smart Home"] },
+                            { id: 444, subjects: ["Electricity", "Business Studies", "Marine & Fisheries"], careers: ["Marine Electronics", "Fisheries Technology", "Navigation Systems"] },
+                            { id: 445, subjects: ["Electricity", "Business Studies", "Advanced Mathematics"], careers: ["Power Analytics", "Electrical Economics", "Energy Modeling"] },
+                            { id: 446, subjects: ["Electricity", "Business Studies", "Media Technology"], careers: ["Broadcast Engineering", "Media Electronics", "Audio Technology"] },
+                            { id: 447, subjects: ["Electricity", "Business Studies", "Physics"], careers: ["Applied Physics", "Electronics Engineering", "Instrumentation"] },
+                            { id: 448, subjects: ["Electricity", "General Science", "Computer Studies"], careers: ["Computer Hardware", "Embedded Systems", "IoT Devices"] },
+                            { id: 449, subjects: ["Electricity", "General Science", "Home Science"], careers: ["Home Automation", "Smart Appliances", "Household Electronics"] },
+                            { id: 450, subjects: ["Electricity", "General Science", "Marine & Fisheries"], careers: ["Marine Electronics", "Sonar Systems", "Navigation Equipment"] },
+                            { id: 451, subjects: ["Electricity", "General Science", "Advanced Mathematics"], careers: ["Electrical Engineering", "Circuit Design", "Power Systems"] },
+                            { id: 452, subjects: ["Electricity", "General Science", "Media Technology"], careers: ["Audio Engineering", "Video Systems", "Broadcast Technology"] },
+                            { id: 453, subjects: ["Electricity", "Geography", "Biology"], careers: ["Environmental Monitoring", "Ecological Sensors", "Conservation Tech"] },
+                            { id: 454, subjects: ["Electricity", "Geography", "Chemistry"], careers: ["Environmental Chemistry", "Pollution Sensors", "Water Quality"] },
+                            { id: 455, subjects: ["Electricity", "Geography", "Computer Studies"], careers: ["Smart Grid", "Energy Informatics", "Geospatial Technology"] },
+                            { id: 456, subjects: ["Electricity", "Geography", "Home Science"], careers: ["Smart Homes", "Energy Efficiency", "Sustainable Living"] },
+                            { id: 457, subjects: ["Electricity", "Geography", "Marine & Fisheries"], careers: ["Oceanographic Instruments", "Marine Sensors", "Coastal Monitoring"] },
+                            { id: 458, subjects: ["Electricity", "Geography", "Advanced Mathematics"], careers: ["Power Systems Analysis", "Energy Modeling", "Grid Optimization"] },
+                            { id: 459, subjects: ["Electricity", "Geography", "Media Technology"], careers: ["Broadcast Systems", "Telecommunications", "Signal Processing"] },
+                            { id: 460, subjects: ["Electricity", "Geography", "Physics"], careers: ["Electromagnetic Physics", "Power Engineering", "Energy Systems"] },
+                            { id: 461, subjects: ["Marine & Fisheries", "Business Studies", "Biology"], careers: ["Marine Biology Business", "Aquaculture Management", "Fisheries Economics"] },
+                            { id: 462, subjects: ["Marine & Fisheries", "Business Studies", "Chemistry"], careers: ["Marine Chemistry", "Water Quality", "Ocean Products"] },
+                            { id: 463, subjects: ["Marine & Fisheries", "Business Studies", "Computer Studies"], careers: ["Marine Informatics", "Fisheries Software", "Ocean Data"] },
+                            { id: 464, subjects: ["Marine & Fisheries", "Business Studies", "General Science"], careers: ["Marine Resource Management", "Ocean Conservation", "Coastal Development"] },
+                            { id: 465, subjects: ["Marine & Fisheries", "Business Studies", "Geography"], careers: ["Marine Geography", "Coastal Planning", "Ocean Policy"] },
+                            { id: 466, subjects: ["Marine & Fisheries", "Business Studies", "Home Science"], careers: ["Seafood Technology", "Marine Food Products", "Fisheries Processing"] },
+                            { id: 467, subjects: ["Marine & Fisheries", "Business Studies", "Advanced Mathematics"], careers: ["Fisheries Statistics", "Ocean Modeling", "Resource Economics"] },
+                            { id: 468, subjects: ["Marine & Fisheries", "Business Studies", "Media Technology"], careers: ["Ocean Media", "Marine Photography", "Documentary Production"] },
+                            { id: 469, subjects: ["Marine & Fisheries", "Business Studies", "Physics"], careers: ["Ocean Physics", "Marine Engineering", "Hydrodynamics"] },
+                            { id: 470, subjects: ["Marine & Fisheries", "General Science", "Computer Studies"], careers: ["Marine Tech", "Ocean Sensors", "Data Buoys"] },
+                            { id: 471, subjects: ["Marine & Fisheries", "General Science", "Home Science"], careers: ["Marine Food Processing", "Seafood Safety", "Fisheries Products"] },
+                            { id: 472, subjects: ["Marine & Fisheries", "General Science", "Advanced Mathematics"], careers: ["Ocean Modeling", "Fisheries Science", "Marine Analytics"] },
+                            { id: 473, subjects: ["Marine & Fisheries", "General Science", "Media Technology"], careers: ["Underwater Photography", "Marine Videography", "Ocean Education"] },
+                            { id: 474, subjects: ["Marine & Fisheries", "Geography", "Biology"], careers: ["Marine Biology", "Ocean Ecology", "Coastal Conservation"] },
+                            { id: 475, subjects: ["Marine & Fisheries", "Geography", "Chemistry"], careers: ["Chemical Oceanography", "Marine Pollution", "Water Chemistry"] },
+                            { id: 476, subjects: ["Marine & Fisheries", "Geography", "Computer Studies"], careers: ["Marine GIS", "Ocean Mapping", "Coastal Informatics"] },
+                            { id: 477, subjects: ["Marine & Fisheries", "Geography", "Home Science"], careers: ["Coastal Communities", "Marine Livelihoods", "Fisheries Families"] },
+                            { id: 478, subjects: ["Marine & Fisheries", "Geography", "Advanced Mathematics"], careers: ["Ocean Statistics", "Marine Modeling", "Coastal Dynamics"] },
+                            { id: 479, subjects: ["Marine & Fisheries", "Geography", "Media Technology"], careers: ["Marine Media", "Ocean Communications", "Conservation Education"] },
+                            { id: 480, subjects: ["Marine & Fisheries", "Geography", "Physics"], careers: ["Physical Oceanography", "Marine Physics", "Coastal Engineering"] },
+                            { id: 481, subjects: ["Media Technology", "Business Studies", "Biology"], careers: ["Science Communication", "Medical Media", "Health Journalism"] },
+                            { id: 482, subjects: ["Media Technology", "Business Studies", "Chemistry"], careers: ["Chemical Media", "Science Writing", "Lab Communication"] },
+                            { id: 483, subjects: ["Media Technology", "Business Studies", "Computer Studies"], careers: ["Digital Media", "Web Development", "Multimedia Business"] },
+                            { id: 484, subjects: ["Media Technology", "Business Studies", "Geography"], careers: ["Geospatial Media", "Map Design", "Travel Media"] },
+                            { id: 485, subjects: ["Media Technology", "Business Studies", "Home Science"], careers: ["Lifestyle Media", "Home & Living", "Fashion Media"] },
+                            { id: 486, subjects: ["Media Technology", "Business Studies", "Marine & Fisheries"], careers: ["Marine Media", "Ocean Journalism", "Fisheries Communication"] },
+                            { id: 487, subjects: ["Media Technology", "Business Studies", "Advanced Mathematics"], careers: ["Data Visualization", "Infographics", "Media Analytics"] },
+                            { id: 488, subjects: ["Media Technology", "Business Studies", "Physics"], careers: ["Science Media", "Physics Communication", "Technical Writing"] },
+                            { id: 489, subjects: ["Media Technology", "General Science", "Computer Studies"], careers: ["Interactive Media", "Game Design", "VR/AR Development"] },
+                            { id: 490, subjects: ["Media Technology", "General Science", "Home Science"], careers: ["Home Media", "Interior Photography", "Lifestyle Content"] },
+                            { id: 491, subjects: ["Media Technology", "General Science", "Marine & Fisheries"], careers: ["Underwater Media", "Marine Documentary", "Ocean Content"] },
+                            { id: 492, subjects: ["Media Technology", "General Science", "Advanced Mathematics"], careers: ["Visual Effects", "CGI", "Digital Art"] },
+                            { id: 493, subjects: ["Media Technology", "Geography", "Biology"], careers: ["Nature Photography", "Wildlife Film", "Environmental Media"] },
+                            { id: 494, subjects: ["Media Technology", "Geography", "Chemistry"], careers: ["Scientific Photography", "Lab Imaging", "Research Documentation"] },
+                            { id: 495, subjects: ["Media Technology", "Geography", "Computer Studies"], careers: ["Digital Cartography", "Map Design", "Geospatial Media"] },
+                            { id: 496, subjects: ["Media Technology", "Geography", "Home Science"], careers: ["Travel Media", "Cultural Documentation", "Lifestyle Travel"] },
+                            { id: 497, subjects: ["Media Technology", "Geography", "Marine & Fisheries"], careers: ["Marine Photography", "Ocean Film", "Coastal Media"] },
+                            { id: 498, subjects: ["Media Technology", "Geography", "Advanced Mathematics"], careers: ["Scientific Visualization", "Data Art", "Computational Media"] },
+                            { id: 499, subjects: ["Media Technology", "Geography", "Physics"], careers: ["High-speed Photography", "Scientific Imaging", "Visual Physics"] },
+                            { id: 500, subjects: ["Metal Work", "Business Studies", "Aviation"], careers: ["Aircraft Manufacturing", "Aviation Metalwork", "Aerospace Fabrication"] },
+                            { id: 501, subjects: ["Metal Work", "Business Studies", "Biology"], careers: ["Medical Devices", "Surgical Instruments", "Dental Equipment"] },
+                            { id: 502, subjects: ["Metal Work", "Business Studies", "Chemistry"], careers: ["Corrosion Engineering", "Metal Finishing", "Materials Science"] },
+                            { id: 503, subjects: ["Metal Work", "Business Studies", "Computer Studies"], careers: ["CAD/CAM", "Digital Manufacturing", "CNC Programming"] },
+                            { id: 504, subjects: ["Metal Work", "Business Studies", "General Science"], careers: ["Metal Fabrication", "Welding Business", "Manufacturing"] },
+                            { id: 505, subjects: ["Metal Work", "Business Studies", "Geography"], careers: ["Mining Business", "Metal Resources", "Industrial Geography"] },
+                            { id: 506, subjects: ["Metal Work", "Business Studies", "Home Science"], careers: ["Home Hardware", "Kitchen Tools", "Household Metal"] },
+                            { id: 507, subjects: ["Metal Work", "Business Studies", "Marine & Fisheries"], careers: ["Ship Building", "Marine Hardware", "Boat Fittings"] },
+                            { id: 508, subjects: ["Metal Work", "Business Studies", "Advanced Mathematics"], careers: ["Structural Engineering", "Metal Design", "Industrial Engineering"] },
+                            { id: 509, subjects: ["Metal Work", "Business Studies", "Media Technology"], careers: ["Metal Art", "Sculpture", "Industrial Design"] },
+                            { id: 510, subjects: ["Metal Work", "Business Studies", "Physics"], careers: ["Metallurgy", "Materials Physics", "Engineering"] },
+                            { id: 511, subjects: ["Metal Work", "General Science", "Computer Studies"], careers: ["Digital Fabrication", "3D Printing", "Prototyping"] },
+                            { id: 512, subjects: ["Metal Work", "General Science", "Home Science"], careers: ["Home Hardware", "Tool Design", "DIY Products"] },
+                            { id: 513, subjects: ["Metal Work", "General Science", "Marine & Fisheries"], careers: ["Marine Fabrication", "Boat Building", "Ship Repair"] },
+                            { id: 514, subjects: ["Metal Work", "General Science", "Advanced Mathematics"], careers: ["Precision Engineering", "Tool Making", "Machining"] },
+                            { id: 515, subjects: ["Metal Work", "General Science", "Media Technology"], careers: ["Metal Art", "Digital Sculpture", "Artistic Fabrication"] },
+                            { id: 516, subjects: ["Metal Work", "Geography", "Biology"], careers: ["Biomechanics", "Prosthetics", "Medical Devices"] },
+                            { id: 517, subjects: ["Metal Work", "Geography", "Chemistry"], careers: ["Materials Science", "Metallurgy", "Corrosion Engineering"] },
+                            { id: 518, subjects: ["Metal Work", "Geography", "Computer Studies"], careers: ["CAD Design", "Manufacturing Tech", "Industrial Design"] },
+                            { id: 519, subjects: ["Metal Work", "Geography", "General Science"], careers: ["Metal Resources", "Mining Technology", "Mineral Processing"] },
+                            { id: 520, subjects: ["Metal Work", "Geography", "Home Science"], careers: ["Tool Design", "Hardware Products", "Home Improvement"] },
+                            { id: 521, subjects: ["Metal Work", "Geography", "Marine & Fisheries"], careers: ["Marine Engineering", "Ship Building", "Offshore Structures"] },
+                            { id: 522, subjects: ["Metal Work", "Geography", "Advanced Mathematics"], careers: ["Structural Analysis", "Mechanical Design", "Engineering Calculations"] },
+                            { id: 523, subjects: ["Metal Work", "Geography", "Media Technology"], careers: ["Industrial Photography", "Metal Art", "Product Design"] },
+                            { id: 524, subjects: ["Metal Work", "Geography", "Physics"], careers: ["Mechanical Engineering", "Materials Physics", "Applied Mechanics"] },
+                            { id: 525, subjects: ["Power Mechanics", "Business Studies", "Biology"], careers: ["Biomechanics", "Sports Engineering", "Medical Devices"] },
+                            { id: 526, subjects: ["Power Mechanics", "Business Studies", "Chemistry"], careers: ["Fuel Technology", "Lubricants", "Energy Chemistry"] },
+                            { id: 527, subjects: ["Power Mechanics", "Business Studies", "Computer Studies"], careers: ["Automotive Software", "Engine Management", "Diagnostics"] },
+                            { id: 528, subjects: ["Power Mechanics", "Business Studies", "General Science"], careers: ["Automotive Business", "Garage Management", "Spare Parts"] },
+                            { id: 529, subjects: ["Power Mechanics", "Business Studies", "Geography"], careers: ["Transport Geography", "Logistics", "Fleet Management"] },
+                            { id: 530, subjects: ["Power Mechanics", "Business Studies", "Home Science"], careers: ["Garden Machinery", "Home Power Tools", "Small Engines"] },
+                            { id: 531, subjects: ["Power Mechanics", "Business Studies", "Marine & Fisheries"], careers: ["Marine Engines", "Boat Motors", "Fisheries Technology"] },
+                            { id: 532, subjects: ["Power Mechanics", "Business Studies", "Advanced Mathematics"], careers: ["Engine Design", "Performance Engineering", "Thermodynamics"] },
+                            { id: 533, subjects: ["Power Mechanics", "Business Studies", "Media Technology"], careers: ["Automotive Media", "Motorsport Journalism", "Vehicle Photography"] },
+                            { id: 534, subjects: ["Power Mechanics", "Business Studies", "Physics"], careers: ["Mechanical Engineering", "Engine Physics", "Thermodynamics"] },
+                            { id: 535, subjects: ["Power Mechanics", "General Science", "Computer Studies"], careers: ["Vehicle Electronics", "Engine Control Units", "Automotive Software"] },
+                            { id: 536, subjects: ["Power Mechanics", "General Science", "Home Science"], careers: ["Small Engine Repair", "Home Power Equipment", "Garden Machinery"] },
+                            { id: 537, subjects: ["Power Mechanics", "General Science", "Marine & Fisheries"], careers: ["Marine Mechanics", "Outboard Motors", "Boat Engines"] },
+                            { id: 538, subjects: ["Power Mechanics", "General Science", "Advanced Mathematics"], careers: ["Engine Mathematics", "Performance Calculation", "Power Systems"] },
+                            { id: 539, subjects: ["Power Mechanics", "General Science", "Media Technology"], careers: ["Technical Writing", "Automotive Media", "Instruction Design"] },
+                            { id: 540, subjects: ["Power Mechanics", "Geography", "Biology"], careers: ["Biofuels", "Sustainable Transport", "Environmental Engines"] },
+                            { id: 541, subjects: ["Power Mechanics", "Geography", "Chemistry"], careers: ["Fuel Chemistry", "Emissions Control", "Alternative Fuels"] },
+                            { id: 542, subjects: ["Power Mechanics", "Geography", "Computer Studies"], careers: ["Transport Informatics", "GPS Systems", "Fleet Tracking"] },
+                            { id: 543, subjects: ["Power Mechanics", "Geography", "Home Science"], careers: ["Small Engines", "Home Power", "Garden Equipment"] },
+                            { id: 544, subjects: ["Power Mechanics", "Geography", "Marine & Fisheries"], careers: ["Marine Propulsion", "Ship Engines", "Coastal Transport"] },
+                            { id: 545, subjects: ["Power Mechanics", "Geography", "Advanced Mathematics"], careers: ["Transport Modeling", "Logistics Optimization", "Route Planning"] },
+                            { id: 546, subjects: ["Power Mechanics", "Geography", "Media Technology"], careers: ["Automotive Media", "Transport Photography", "Vehicle Documentation"] },
+                            { id: 547, subjects: ["Power Mechanics", "Geography", "Physics"], careers: ["Engine Physics", "Thermodynamics", "Vehicle Dynamics"] },
+                            { id: 548, subjects: ["Wood Work", "Business Studies", "Biology"], careers: ["Wood Science", "Forest Products", "Biomaterials"] },
+                            { id: 549, subjects: ["Wood Work", "Business Studies", "Chemistry"], careers: ["Wood Chemistry", "Preservatives", "Finishes"] },
+                            { id: 550, subjects: ["Wood Work", "Business Studies", "Computer Studies"], careers: ["CAD Furniture", "Digital Woodworking", "CNC Wood"] },
+                            { id: 551, subjects: ["Wood Work", "Business Studies", "General Science"], careers: ["Timber Business", "Furniture Retail", "Wood Products"] },
+                            { id: 552, subjects: ["Wood Work", "Business Studies", "Geography"], careers: ["Forestry Business", "Timber Trade", "Sustainable Forestry"] },
+                            { id: 553, subjects: ["Wood Work", "Business Studies", "Home Science"], careers: ["Furniture Design", "Interior Design", "Home Furnishings"] },
+                            { id: 554, subjects: ["Wood Work", "Business Studies", "Marine & Fisheries"], careers: ["Boat Building", "Marine Carpentry", "Ship Joinery"] },
+                            { id: 555, subjects: ["Wood Work", "Business Studies", "Advanced Mathematics"], careers: ["Furniture Engineering", "Structural Wood Design", "Timber Engineering"] },
+                            { id: 556, subjects: ["Wood Work", "Business Studies", "Physics"], careers: ["Wood Physics", "Timber Mechanics", "Material Science"] },
+                            { id: 557, subjects: ["Wood Work", "General Science", "Computer Studies"], careers: ["Digital Fabrication", "CNC Routing", "Woodworking Tech"] },
+                            { id: 558, subjects: ["Wood Work", "General Science", "Geography"], careers: ["Forestry", "Timber Resources", "Sustainable Wood"] },
+                            { id: 559, subjects: ["Wood Work", "General Science", "Home Science"], careers: ["Cabinetry", "Kitchen Design", "Custom Furniture"] },
+                            { id: 560, subjects: ["Wood Work", "General Science", "Marine & Fisheries"], careers: ["Boat Carpentry", "Marine Joinery", "Yacht Building"] },
+                            { id: 561, subjects: ["Wood Work", "General Science", "Advanced Mathematics"], careers: ["Furniture Design", "Wood Engineering", "Product Development"] },
+                            { id: 562, subjects: ["Wood Work", "General Science", "Media Technology"], careers: ["Woodworking Media", "Furniture Photography", "Instruction Design"] },
+                            { id: 563, subjects: ["Wood Work", "Geography", "Biology"], careers: ["Forest Ecology", "Sustainable Forestry", "Conservation"] },
+                            { id: 564, subjects: ["Wood Work", "Geography", "Chemistry"], careers: ["Wood Chemistry", "Timber Preservation", "Forest Products"] },
+                            { id: 565, subjects: ["Wood Work", "Geography", "Computer Studies"], careers: ["Forest Informatics", "Timber Tracking", "GIS Forestry"] },
+                            { id: 566, subjects: ["Wood Work", "Geography", "General Science"], careers: ["Forest Management", "Timber Harvesting", "Wood Resources"] },
+                            { id: 567, subjects: ["Wood Work", "Geography", "Home Science"], careers: ["Furniture Design", "Interior Architecture", "Home Styling"] },
+                            { id: 568, subjects: ["Wood Work", "Geography", "Marine & Fisheries"], careers: ["Marine Woodwork", "Boat Building", "Coastal Carpentry"] },
+                            { id: 569, subjects: ["Wood Work", "Geography", "Advanced Mathematics"], careers: ["Timber Engineering", "Structural Design", "Wood Science"] },
+                            { id: 570, subjects: ["Wood Work", "Geography", "Media Technology"], careers: ["Wood Art", "Sculpture", "Creative Woodworking"] },
+                            { id: 571, subjects: ["Wood Work", "Geography", "Physics"], careers: ["Wood Physics", "Material Science", "Timber Mechanics"] }
+                        ]
+                    }
+                }
+            },
+            social: {
+                name: "Social Sciences Pathway",
+                tracks: {
+                    "humanities-business": {
+                        name: "Humanities & Business Studies",
+                        careers: ["Law", "Economics", "Business Management", "Public Administration", "Journalism"],
+                        combinations: [
+                            { id: 73, subjects: ["Business Studies", "History & Citizenship", "Arabic"], careers: ["International Business", "Diplomacy", "Trade"] },
+                            { id: 74, subjects: ["Business Studies", "History & Citizenship", "Computer Studies"], careers: ["Business IT", "E-commerce", "Digital Business"] },
+                            { id: 75, subjects: ["Business Studies", "History & Citizenship", "CRE/IRE/HRE"], careers: ["Ethical Business", "Religious Organizations", "Non-profit"] },
+                            { id: 76, subjects: ["Business Studies", "History & Citizenship", "Fasihi ya Kiswahili"], careers: ["Swahili Business", "Local Enterprise", "Cultural Business"] },
+                            { id: 77, subjects: ["Business Studies", "History & Citizenship", "French"], careers: ["Francophone Business", "International Trade", "Diplomatic Service"] },
+                            { id: 78, subjects: ["Business Studies", "History & Citizenship", "General Science"], careers: ["Science Business", "Tech Management", "Innovation"] },
+                            { id: 79, subjects: ["Business Studies", "History & Citizenship", "Geography"], careers: ["Economic Geography", "Trade Policy", "Regional Development"] },
+                            { id: 80, subjects: ["Business Studies", "History & Citizenship", "German"], careers: ["German Business", "EU Trade", "International Relations"] },
+                            { id: 81, subjects: ["Business Studies", "History & Citizenship", "Literature in English"], careers: ["Publishing", "Content Marketing", "Corporate Communications"] },
+                            { id: 82, subjects: ["Business Studies", "History & Citizenship", "Mandarin"], careers: ["China Business", "Asian Trade", "International Commerce"] },
+                            { id: 83, subjects: ["Business Studies", "History & Citizenship", "Advanced Mathematics"], careers: ["Financial Analyst", "Investment Banking", "Economics"] },
+                            { id: 84, subjects: ["CRE/IRE/HRE", "Business Studies", "Arabic"], careers: ["Islamic Banking", "Religious Education", "Community Development"] },
+                            { id: 85, subjects: ["CRE/IRE/HRE", "Business Studies", "Computer Studies"], careers: ["Faith-based Media", "Religious IT", "Digital Ministry"] },
+                            { id: 86, subjects: ["CRE/IRE/HRE", "Business Studies", "Fasihi ya Kiswahili"], careers: ["Religious Publishing", "Swahili Ministry", "Faith-based Media"] },
+                            { id: 87, subjects: ["CRE/IRE/HRE", "Business Studies", "French"], careers: ["Mission Work", "International Faith Organizations", "Religious Education"] },
+                            { id: 88, subjects: ["CRE/IRE/HRE", "Business Studies", "General Science"], careers: ["Science & Religion", "Faith-based Health", "Bioethics"] },
+                            { id: 89, subjects: ["CRE/IRE/HRE", "Business Studies", "Geography"], careers: ["Religious Geography", "Pilgrimage Tourism", "Faith-based NGOs"] },
+                            { id: 90, subjects: ["CRE/IRE/HRE", "Business Studies", "German"], careers: ["European Ministry", "Religious Education", "Faith Organizations"] },
+                            { id: 91, subjects: ["CRE/IRE/HRE", "Business Studies", "History & Citizenship"], careers: ["Church History", "Religious Heritage", "Faith-based Education"] },
+                            { id: 92, subjects: ["CRE/IRE/HRE", "Business Studies", "Literature in English"], careers: ["Religious Writing", "Devotional Publishing", "Spiritual Content"] },
+                            { id: 93, subjects: ["CRE/IRE/HRE", "Business Studies", "Mandarin"], careers: ["Asian Missions", "Chinese Ministry", "Cross-cultural Work"] },
+                            { id: 94, subjects: ["CRE/IRE/HRE", "Business Studies", "Advanced Mathematics"], careers: ["Religious Administration", "Faith-based Finance", "Church Management"] },
+                            { id: 95, subjects: ["CRE/IRE/HRE", "Geography", "Arabic"], careers: ["Middle Eastern Studies", "Religious Geography", "Islamic Studies"] },
+                            { id: 96, subjects: ["CRE/IRE/HRE", "Geography", "Computer Studies"], careers: ["Religious Mapping", "Faith-based GIS", "Pilgrimage Tech"] },
+                            { id: 97, subjects: ["CRE/IRE/HRE", "Geography", "Fasihi ya Kiswahili"], careers: ["Local Religious History", "Kenyan Faith Studies", "Community Religion"] },
+                            { id: 98, subjects: ["CRE/IRE/HRE", "Geography", "French"], careers: ["Francophone Religion", "French Ministry", "Cross-cultural Faith"] },
+                            { id: 99, subjects: ["CRE/IRE/HRE", "Geography", "General Science"], careers: ["Environmental Ethics", "Creation Care", "Faith-based Conservation"] },
+                            { id: 100, subjects: ["CRE/IRE/HRE", "Geography", "German"], careers: ["German Theology", "European Religion", "Comparative Religion"] },
+                            { id: 101, subjects: ["CRE/IRE/HRE", "Geography", "Literature in English"], careers: ["Religious Literature", "Sacred Texts", "Spiritual Writing"] },
+                            { id: 102, subjects: ["CRE/IRE/HRE", "Geography", "Mandarin"], careers: ["Chinese Religion", "Asian Faiths", "Comparative Studies"] },
+                            { id: 103, subjects: ["CRE/IRE/HRE", "Geography", "Advanced Mathematics"], careers: ["Religious Demographics", "Faith Statistics", "Sociology of Religion"] },
+                            { id: 104, subjects: ["CRE/IRE/HRE", "History & Citizenship", "Arabic"], careers: ["Islamic History", "Middle Eastern Studies", "Religious Heritage"] },
+                            { id: 105, subjects: ["CRE/IRE/HRE", "History & Citizenship", "Computer Studies"], careers: ["Digital Humanities", "Religious Archives", "Heritage Technology"] },
+                            { id: 106, subjects: ["CRE/IRE/HRE", "History & Citizenship", "Fasihi ya Kiswahili"], careers: ["Kenyan Church History", "Swahili Religious Heritage", "Local Faith History"] },
+                            { id: 107, subjects: ["CRE/IRE/HRE", "History & Citizenship", "French"], careers: ["French Church History", "European Religious Heritage", "Reformation Studies"] },
+                            { id: 108, subjects: ["CRE/IRE/HRE", "History & Citizenship", "General Science"], careers: ["History of Science", "Science & Religion History", "Bioethics History"] },
+                            { id: 109, subjects: ["CRE/IRE/HRE", "History & Citizenship", "Geography"], careers: ["Historical Geography", "Sacred Landscapes", "Pilgrimage History"] },
+                            { id: 110, subjects: ["CRE/IRE/HRE", "History & Citizenship", "German"], careers: ["German Church History", "Lutheran Studies", "European Religion"] },
+                            { id: 111, subjects: ["CRE/IRE/HRE", "History & Citizenship", "Literature in English"], careers: ["Religious Literature History", "Sacred Texts", "Biblical Studies"] },
+                            { id: 112, subjects: ["CRE/IRE/HRE", "History & Citizenship", "Mandarin"], careers: ["Chinese Religious History", "Asian Faith Heritage", "Comparative Religion"] },
+                            { id: 113, subjects: ["CRE/IRE/HRE", "History & Citizenship", "Advanced Mathematics"], careers: ["Historical Demographics", "Religious Statistics", "Quantitative History"] },
+                            { id: 114, subjects: ["Geography", "Business Studies", "Arabic"], careers: ["Middle East Trade", "Geopolitics", "International Business"] },
+                            { id: 115, subjects: ["Geography", "Business Studies", "Computer Studies"], careers: ["GIS Business", "Location Intelligence", "Spatial Analytics"] },
+                            { id: 116, subjects: ["Geography", "Business Studies", "Fasihi ya Kiswahili"], careers: ["Local Business", "Regional Trade", "East African Commerce"] },
+                            { id: 117, subjects: ["Geography", "Business Studies", "French"], careers: ["Francophone Africa", "International Business", "Trade"] },
+                            { id: 118, subjects: ["Geography", "Business Studies", "General Science"], careers: ["Environmental Consulting", "Sustainability Business", "Eco-tourism"] },
+                            { id: 119, subjects: ["Geography", "Business Studies", "German"], careers: ["European Trade", "German Business", "International Relations"] },
+                            { id: 120, subjects: ["Geography", "Business Studies", "Indigenous Language"], careers: ["Local Enterprise", "Community Development", "Cultural Tourism"] },
+                            { id: 121, subjects: ["Geography", "Business Studies", "Literature in English"], careers: ["Travel Writing", "Geography Journalism", "Content Marketing"] },
+                            { id: 122, subjects: ["Geography", "Business Studies", "Mandarin"], careers: ["China-Africa Trade", "Asian Markets", "International Commerce"] },
+                            { id: 123, subjects: ["Geography", "Business Studies", "Advanced Mathematics"], careers: ["Spatial Economics", "Location Analytics", "Urban Planning"] },
+                            { id: 124, subjects: ["Geography", "Business Studies", "Sign Language"], careers: ["Inclusive Tourism", "Disability Services", "Accessible Travel"] },
+                            { id: 125, subjects: ["History & Citizenship", "Geography", "Arabic"], careers: ["Middle Eastern Studies", "Geopolitics", "International Relations"] },
+                            { id: 126, subjects: ["History & Citizenship", "Geography", "Business Studies"], careers: ["Economic History", "Trade Geography", "Development Studies"] },
+                            { id: 127, subjects: ["History & Citizenship", "Geography", "Computer Studies"], careers: ["Digital Humanities", "Historical GIS", "Heritage Technology"] },
+                            { id: 128, subjects: ["History & Citizenship", "Geography", "CRE/IRE/HRE"], careers: ["Religious History", "Sacred Geography", "Faith Heritage"] },
+                            { id: 129, subjects: ["History & Citizenship", "Geography", "Fasihi ya Kiswahili"], careers: ["East African History", "Swahili Coast", "Regional Heritage"] },
+                            { id: 130, subjects: ["History & Citizenship", "Geography", "French"], careers: ["French History", "Colonial Studies", "Francophone Africa"] },
+                            { id: 131, subjects: ["History & Citizenship", "Geography", "General Science"], careers: ["History of Science", "Environmental History", "Science & Society"] },
+                            { id: 132, subjects: ["History & Citizenship", "Geography", "German"], careers: ["German History", "European Studies", "World Wars"] },
+                            { id: 133, subjects: ["History & Citizenship", "Geography", "Literature in English"], careers: ["Historical Literature", "Cultural History", "Heritage Writing"] },
+                            { id: 134, subjects: ["History & Citizenship", "Geography", "Mandarin"], careers: ["Asian History", "Chinese Civilization", "East Asian Studies"] },
+                            { id: 135, subjects: ["History & Citizenship", "Geography", "Advanced Mathematics"], careers: ["Historical Demography", "Quantitative History", "Population Studies"] }
+                        ]
+                    },
+                    "languages-literature": {
+                        name: "Languages & Literature",
+                        careers: ["Journalism", "Translation", "Publishing", "Diplomacy", "Teaching"],
+                        combinations: [
+                            { id: 136, subjects: ["Arabic", "French", "Business Studies"], careers: ["International Business", "Translation", "Diplomacy"] },
+                            { id: 137, subjects: ["Arabic", "French", "Computer Studies"], careers: ["Computational Linguistics", "Translation Software", "Language Tech"] },
+                            { id: 138, subjects: ["Arabic", "French", "CRE/IRE/HRE"], careers: ["Comparative Religion", "Interfaith Dialogue", "Religious Translation"] },
+                            { id: 139, subjects: ["Arabic", "French", "General Science"], careers: ["Scientific Translation", "Technical Writing", "Research Communication"] },
+                            { id: 140, subjects: ["Arabic", "French", "Geography"], careers: ["Geopolitics", "Regional Studies", "International Relations"] },
+                            { id: 141, subjects: ["Arabic", "French", "History & Citizenship"], careers: ["Mediterranean History", "Franco-Arab Relations", "Colonial Studies"] },
+                            { id: 142, subjects: ["Arabic", "French", "Mandarin"], careers: ["Comparative Linguistics", "UN Interpreter", "Multilingual Communication"] },
+                            { id: 143, subjects: ["Arabic", "French", "Advanced Mathematics"], careers: ["Cryptography", "Language Analytics", "Computational Linguistics"] },
+                            { id: 144, subjects: ["Fasihi ya Kiswahili", "Sign Language", "Arabic"], careers: ["Deaf Education", "Special Needs", "Inclusive Communication"] },
+                            { id: 145, subjects: ["Fasihi ya Kiswahili", "Sign Language", "Business Studies"], careers: ["Inclusive Business", "Accessible Services", "Sign Language Interpreting"] },
+                            { id: 146, subjects: ["Fasihi ya Kiswahili", "Sign Language", "Chinese"], careers: ["International Sign", "Cross-cultural Communication", "Global Deaf Community"] },
+                            { id: 147, subjects: ["Fasihi ya Kiswahili", "Sign Language", "Computer Studies"], careers: ["Accessibility Tech", "Sign Language Apps", "Assistive Technology"] },
+                            { id: 148, subjects: ["Fasihi ya Kiswahili", "Sign Language", "CRE/IRE/HRE"], careers: ["Deaf Ministry", "Inclusive Faith", "Religious Sign Language"] },
+                            { id: 149, subjects: ["Fasihi ya Kiswahili", "Sign Language", "French"], careers: ["International Sign", "French Sign Language", "Deaf Diplomacy"] },
+                            { id: 150, subjects: ["Fasihi ya Kiswahili", "Sign Language", "General Science"], careers: ["Deaf Education", "Special Needs Teaching", "Inclusive Science"] },
+                            { id: 151, subjects: ["Fasihi ya Kiswahili", "Sign Language", "Geography"], careers: ["Deaf Community", "Accessible Tourism", "Inclusive Travel"] },
+                            { id: 152, subjects: ["Fasihi ya Kiswahili", "Sign Language", "History & Citizenship"], careers: ["Deaf History", "Disability Rights", "Inclusive Heritage"] },
+                            { id: 153, subjects: ["Fasihi ya Kiswahili", "Sign Language", "Advanced Mathematics"], careers: ["Deaf Education", "Special Needs Teaching", "Inclusive STEM"] },
+                            { id: 154, subjects: ["French", "German", "Business Studies"], careers: ["European Business", "International Trade", "Multilingual Sales"] },
+                            { id: 155, subjects: ["French", "German", "Computer Studies"], careers: ["Localization", "Internationalization", "Multilingual Software"] },
+                            { id: 156, subjects: ["French", "German", "CRE/IRE/HRE"], careers: ["European Christianity", "Comparative Theology", "Interfaith Dialogue"] },
+                            { id: 157, subjects: ["French", "German", "General Science"], careers: ["Science Translation", "Technical Writing", "Research Collaboration"] },
+                            { id: 158, subjects: ["French", "German", "Geography"], careers: ["European Geography", "EU Studies", "Regional Development"] },
+                            { id: 159, subjects: ["French", "German", "History & Citizenship"], careers: ["European History", "Franco-German Relations", "EU History"] },
+                            { id: 160, subjects: ["French", "German", "Advanced Mathematics"], careers: ["Financial Translation", "Economic Analysis", "Business Analytics"] },
+                            { id: 161, subjects: ["Indigenous Language", "Fasihi ya Kiswahili", "Arabic"], careers: ["Local Linguistics", "Language Preservation", "Cross-cultural Communication"] },
+                            { id: 162, subjects: ["Indigenous Language", "Fasihi ya Kiswahili", "Business Studies"], careers: ["Local Business", "Community Enterprise", "Cultural Tourism"] },
+                            { id: 163, subjects: ["Indigenous Language", "Fasihi ya Kiswahili", "Computer Studies"], careers: ["Language Documentation", "Digital Preservation", "Computational Linguistics"] },
+                            { id: 164, subjects: ["Indigenous Language", "Fasihi ya Kiswahili", "CRE/IRE/HRE"], careers: ["Indigenous Religion", "Cultural Heritage", "Traditional Values"] },
+                            { id: 165, subjects: ["Indigenous Language", "Fasihi ya Kiswahili", "French"], careers: ["Comparative Linguistics", "Language Policy", "Multilingual Education"] },
+                            { id: 166, subjects: ["Indigenous Language", "Fasihi ya Kiswahili", "General Science"], careers: ["Ethnoscience", "Traditional Knowledge", "Indigenous Medicine"] },
+                            { id: 167, subjects: ["Indigenous Language", "Fasihi ya Kiswahili", "Geography"], careers: ["Cultural Geography", "Indigenous Territories", "Traditional Land Use"] },
+                            { id: 168, subjects: ["Indigenous Language", "Fasihi ya Kiswahili", "German"], careers: ["German Linguistics", "Comparative Grammar", "Language Preservation"] },
+                            { id: 169, subjects: ["Indigenous Language", "Fasihi ya Kiswahili", "History & Citizenship"], careers: ["Oral History", "Indigenous Heritage", "Community Memory"] },
+                            { id: 170, subjects: ["Indigenous Language", "Fasihi ya Kiswahili", "Mandarin"], careers: ["Sino-African Linguistics", "Comparative Language Studies", "Cross-cultural Research"] },
+                            { id: 171, subjects: ["Indigenous Language", "Fasihi ya Kiswahili", "Advanced Mathematics"], careers: ["Ethnomathematics", "Cultural Math", "Indigenous Knowledge Systems"] },
+                            { id: 172, subjects: ["Indigenous Language", "Fasihi ya Kiswahili", "Sign Language"], careers: ["Inclusive Linguistics", "Deaf Indigenous Communities", "Sign Language Preservation"] },
+                            { id: 173, subjects: ["Indigenous Language", "Literature in English", "Arabic"], careers: ["Comparative Literature", "Middle Eastern Studies", "Translation"] },
+                            { id: 174, subjects: ["Indigenous Language", "Literature in English", "Business Studies"], careers: ["Cultural Tourism", "Heritage Business", "Local Publishing"] },
+                            { id: 175, subjects: ["Indigenous Language", "Literature in English", "Computer Studies"], careers: ["Digital Humanities", "Electronic Literature", "Digital Archives"] },
+                            { id: 176, subjects: ["Indigenous Language", "Literature in English", "CRE/IRE/HRE"], careers: ["Religious Literature", "Sacred Texts", "Comparative Religion"] },
+                            { id: 177, subjects: ["Indigenous Language", "Literature in English", "Fasihi ya Kiswahili"], careers: ["Comparative Literature", "East African Writing", "Postcolonial Studies"] },
+                            { id: 178, subjects: ["Indigenous Language", "Literature in English", "French"], careers: ["Francophone Literature", "Comparative Studies", "Translation"] },
+                            { id: 179, subjects: ["Indigenous Language", "Literature in English", "General Science"], careers: ["Science Communication", "Science Writing", "Technical Documentation"] },
+                            { id: 180, subjects: ["Indigenous Language", "Literature in English", "Geography"], careers: ["Literary Geography", "Place Writing", "Cultural Landscapes"] },
+                            { id: 181, subjects: ["Indigenous Language", "Literature in English", "German"], careers: ["German Literature", "Comparative Studies", "Translation"] },
+                            { id: 182, subjects: ["Indigenous Language", "Literature in English", "History & Citizenship"], careers: ["Historical Fiction", "Postcolonial Literature", "Heritage Writing"] },
+                            { id: 183, subjects: ["Indigenous Language", "Literature in English", "Mandarin"], careers: ["Chinese Literature", "Comparative Studies", "Translation"] },
+                            { id: 184, subjects: ["Indigenous Language", "Literature in English", "Advanced Mathematics"], careers: ["Computational Linguistics", "Literary Analytics", "Digital Humanities"] },
+                            { id: 185, subjects: ["Indigenous Language", "Literature in English", "Sign Language"], careers: ["Deaf Literature", "Inclusive Publishing", "Sign Language Poetry"] },
+                            { id: 186, subjects: ["Literature in English", "Fasihi ya Kiswahili", "Arabic"], careers: ["Comparative Literature", "Middle Eastern Studies", "Translation"] },
+                            { id: 187, subjects: ["Literature in English", "Fasihi ya Kiswahili", "Business Studies"], careers: ["Publishing", "Content Creation", "Media"] },
+                            { id: 188, subjects: ["Literature in English", "Fasihi ya Kiswahili", "Computer Studies"], careers: ["Digital Humanities", "Electronic Literature", "Digital Publishing"] },
+                            { id: 189, subjects: ["Literature in English", "Fasihi ya Kiswahili", "French"], careers: ["Francophone African Literature", "Comparative Studies", "Translation"] },
+                            { id: 190, subjects: ["Literature in English", "Fasihi ya Kiswahili", "Geography"], careers: ["Literary Geography", "African Literature", "Cultural Studies"] },
+                            { id: 191, subjects: ["Literature in English", "Fasihi ya Kiswahili", "History & Citizenship"], careers: ["African Literature", "Postcolonial Studies", "Cultural Heritage"] },
+                            { id: 192, subjects: ["Literature in English", "Fasihi ya Kiswahili", "Mandarin"], careers: ["World Literature", "Comparative Studies", "Translation"] },
+                            { id: 193, subjects: ["Literature in English", "Fasihi ya Kiswahili", "Sign Language"], careers: ["Deaf Literature", "Inclusive Publishing", "Accessible Content"] },
+                            { id: 194, subjects: ["Mandarin", "French", "Business Studies"], careers: ["International Business", "China-Europe Trade", "Global Commerce"] },
+                            { id: 195, subjects: ["Mandarin", "French", "Computer Studies"], careers: ["Localization", "Software Internationalization", "Multilingual Tech"] },
+                            { id: 196, subjects: ["Mandarin", "French", "CRE/IRE/HRE"], careers: ["Comparative Religion", "East-West Dialogue", "Interfaith Studies"] },
+                            { id: 197, subjects: ["Mandarin", "French", "General Science"], careers: ["Scientific Translation", "International Research", "Technical Writing"] },
+                            { id: 198, subjects: ["Mandarin", "French", "Geography"], careers: ["Global Studies", "Geopolitics", "International Relations"] },
+                            { id: 199, subjects: ["Mandarin", "French", "History & Citizenship"], careers: ["World History", "Sino-French Relations", "Global Studies"] },
+                            { id: 200, subjects: ["Mandarin", "French", "Mathematics"], careers: ["Business Analytics", "Financial Translation", "International Finance"] },
+                            { id: 201, subjects: ["Sign Language", "Arabic", "Business Studies"], careers: ["Inclusive Business", "Deaf Entrepreneurship", "Accessible Services"] },
+                            { id: 202, subjects: ["Sign Language", "Arabic", "Computer Studies"], careers: ["Assistive Technology", "Accessibility Software", "Sign Language Apps"] },
+                            { id: 203, subjects: ["Sign Language", "Arabic", "CRE/IRE/HRE"], careers: ["Deaf Ministry", "Inclusive Faith", "Religious Sign Language"] },
+                            { id: 204, subjects: ["Sign Language", "Arabic", "French"], careers: ["International Sign Language", "Deaf Diplomacy", "Global Deaf Community"] },
+                            { id: 205, subjects: ["Sign Language", "Arabic", "General Science"], careers: ["Deaf Education", "Special Needs", "Inclusive Science"] },
+                            { id: 206, subjects: ["Sign Language", "Arabic", "Geography"], careers: ["Deaf Community", "Accessible Tourism", "Inclusive Travel"] },
+                            { id: 207, subjects: ["Sign Language", "Arabic", "History & Citizenship"], careers: ["Deaf History", "Disability Rights", "Inclusive Heritage"] },
+                            { id: 208, subjects: ["Sign Language", "Arabic", "Mandarin"], careers: ["International Sign", "Global Deaf Community", "Cross-cultural Communication"] },
+                            { id: 209, subjects: ["Sign Language", "Arabic", "Advanced Mathematics"], careers: ["Deaf Education", "Inclusive STEM", "Accessible Math"] }
+                        ]
+                    }
+                }
+            },
+            arts: {
+                name: "Arts & Sports Science Pathway",
+                tracks: {
+                    "arts": {
+                        name: "Arts Track",
+                        careers: ["Musician", "Film Producer", "Graphic Designer", "Actor", "Animator"],
+                        combinations: [
+                            { id: 1, subjects: ["Fine Arts", "Theatre & Film", "Arabic"], careers: ["Middle Eastern Art", "Film Translator", "Cultural Arts"] },
+                            { id: 2, subjects: ["Fine Arts", "Theatre & Film", "Biology"], careers: ["Medical Illustrator", "Scientific Visualization", "Bio Art"] },
+                            { id: 3, subjects: ["Fine Arts", "Theatre & Film", "Business Studies"], careers: ["Art Gallery Manager", "Film Producer", "Creative Director"] },
+                            { id: 4, subjects: ["Fine Arts", "Theatre & Film", "Computer Studies"], careers: ["Digital Artist", "VFX Artist", "Game Designer"] },
+                            { id: 5, subjects: ["Fine Arts", "Theatre & Film", "CRE/IRE/HRE"], careers: ["Religious Art", "Sacred Theatre", "Faith-based Film"] },
+                            { id: 6, subjects: ["Fine Arts", "Theatre & Film", "Fasihi ya Kiswahili"], careers: ["Swahili Theatre", "East African Film", "Cultural Arts"] },
+                            { id: 7, subjects: ["Fine Arts", "Theatre & Film", "French"], careers: ["Francophone Cinema", "French Art", "International Film"] },
+                            { id: 8, subjects: ["Fine Arts", "Theatre & Film", "General Science"], careers: ["Science Illustration", "Medical Theatre", "Educational Media"] },
+                            { id: 9, subjects: ["Fine Arts", "Theatre & Film", "Geography"], careers: ["Landscape Art", "Travel Photography", "Cultural Geography"] },
+                            { id: 10, subjects: ["Fine Arts", "Theatre & Film", "German"], careers: ["German Expressionism", "European Film", "Art History"] },
+                            { id: 11, subjects: ["Fine Arts", "Theatre & Film", "History & Citizenship"], careers: ["Historical Art", "Period Drama", "Heritage Films"] },
+                            { id: 12, subjects: ["Fine Arts", "Theatre & Film", "Literature in English"], careers: ["Literary Adaptation", "Book Illustration", "Dramatic Writing"] },
+                            { id: 13, subjects: ["Fine Arts", "Theatre & Film", "Mandarin"], careers: ["Chinese Art", "Asian Cinema", "Cultural Exchange"] },
+                            { id: 14, subjects: ["Fine Arts", "Theatre & Film", "Advanced Mathematics"], careers: ["Computational Art", "Digital Fabrication", "Generative Design"] },
+                            { id: 15, subjects: ["Fine Arts", "Theatre & Film", "Sports & Recreation"], careers: ["Sports Photography", "Olympic Design", "Athletic Film"] },
+                            { id: 16, subjects: ["Music & Dance", "Fine Arts", "Arabic"], careers: ["Middle Eastern Music", "Arabesque Art", "Cultural Performance"] },
+                            { id: 17, subjects: ["Music & Dance", "Fine Arts", "Biology"], careers: ["Music Therapy", "Art Therapy", "Biomusicology"] },
+                            { id: 18, subjects: ["Music & Dance", "Fine Arts", "Business Studies"], careers: ["Arts Management", "Creative Industries", "Entertainment Business"] },
+                            { id: 19, subjects: ["Music & Dance", "Fine Arts", "Computer Studies"], careers: ["Digital Music", "Computer Art", "Interactive Media"] },
+                            { id: 20, subjects: ["Music & Dance", "Fine Arts", "CRE/IRE/HRE"], careers: ["Sacred Music", "Religious Art", "Worship Arts"] },
+                            { id: 21, subjects: ["Music & Dance", "Fine Arts", "Fasihi ya Kiswahili"], careers: ["Traditional Music", "Swahili Arts", "Cultural Performance"] },
+                            { id: 22, subjects: ["Music & Dance", "Fine Arts", "French"], careers: ["French Music", "European Art", "Cultural Exchange"] },
+                            { id: 23, subjects: ["Music & Dance", "Fine Arts", "General Science"], careers: ["Acoustics", "Sound Engineering", "Art Conservation"] },
+                            { id: 24, subjects: ["Music & Dance", "Fine Arts", "Geography"], careers: ["Ethnomusicology", "World Art", "Cultural Geography"] },
+                            { id: 25, subjects: ["Music & Dance", "Fine Arts", "German"], careers: ["German Music", "Bauhaus Art", "European Culture"] },
+                            { id: 26, subjects: ["Music & Dance", "Fine Arts", "History & Citizenship"], careers: ["Music History", "Art History", "Heritage Preservation"] },
+                            { id: 27, subjects: ["Music & Dance", "Fine Arts", "Literature in English"], careers: ["Opera", "Musical Theatre", "Storytelling"] },
+                            { id: 28, subjects: ["Music & Dance", "Fine Arts", "Mandarin"], careers: ["Chinese Music", "Asian Art", "Traditional Performance"] },
+                            { id: 29, subjects: ["Music & Dance", "Fine Arts", "Advanced Mathematics"], careers: ["Music Theory", "Algorithmic Composition", "Digital Art"] },
+                            { id: 30, subjects: ["Music & Dance", "Fine Arts", "Sports & Recreation"], careers: ["Olympic Ceremonies", "Sports Music", "Athletic Dance"] },
+                            { id: 31, subjects: ["Music & Dance", "Fine Arts", "Theatre & Film"], careers: ["Musical Theatre", "Film Scoring", "Production Design"] },
+                            { id: 32, subjects: ["Theatre & Film", "Music & Dance", "Arabic"], careers: ["Middle Eastern Theatre", "Arab Film", "Cultural Performance"] },
+                            { id: 33, subjects: ["Theatre & Film", "Music & Dance", "Biology"], careers: ["Medical Drama", "Science Theatre", "Bio-performances"] },
+                            { id: 34, subjects: ["Theatre & Film", "Music & Dance", "Business Studies"], careers: ["Theatre Management", "Film Production", "Entertainment Law"] },
+                            { id: 35, subjects: ["Theatre & Film", "Music & Dance", "Computer Studies"], careers: ["Digital Theatre", "Virtual Production", "Motion Capture"] },
+                            { id: 36, subjects: ["Theatre & Film", "Music & Dance", "CRE/IRE/HRE"], careers: ["Religious Drama", "Faith-based Film", "Sacred Performance"] },
+                            { id: 37, subjects: ["Theatre & Film", "Music & Dance", "Fasihi ya Kiswahili"], careers: ["Kiswahili Theatre", "East African Film", "Local Drama"] },
+                            { id: 38, subjects: ["Theatre & Film", "Music & Dance", "French"], careers: ["French Cinema", "Theatre Francophone", "International Film"] },
+                            { id: 39, subjects: ["Theatre & Film", "Music & Dance", "General Science"], careers: ["Science Communication", "Educational Theatre", "Documentary"] },
+                            { id: 40, subjects: ["Theatre & Film", "Music & Dance", "Geography"], careers: ["Location Scouting", "Travel Documentary", "Cultural Film"] },
+                            { id: 41, subjects: ["Theatre & Film", "Music & Dance", "German"], careers: ["German Cinema", "European Theatre", "Film History"] },
+                            { id: 42, subjects: ["Theatre & Film", "Music & Dance", "History & Citizenship"], careers: ["Historical Drama", "Period Film", "Heritage Theatre"] },
+                            { id: 43, subjects: ["Theatre & Film", "Music & Dance", "Literature in English"], careers: ["Literary Adaptation", "Shakespeare", "Screenwriting"] },
+                            { id: 44, subjects: ["Theatre & Film", "Music & Dance", "Mandarin"], careers: ["Chinese Cinema", "Asian Theatre", "Martial Arts Film"] },
+                            { id: 45, subjects: ["Theatre & Film", "Music & Dance", "Advanced Mathematics"], careers: ["Virtual Production", "CGI", "Technical Direction"] },
+                            { id: 46, subjects: ["Theatre & Film", "Music & Dance", "Sports & Recreation"], careers: ["Sports Broadcasting", "Olympic Ceremonies", "Athletic Film"] }
+                        ]
+                    },
+                    "sports-recreation": {
+                        name: "Sports & Recreation Track",
+                        careers: ["Professional Athlete", "Sports Coach", "Sports Scientist", "Physical Educator", "Sports Manager"],
+                        combinations: [
+                            { id: 47, subjects: ["Sports & Recreation", "Biology", "Arabic"], careers: ["Sports Medicine", "Middle Eastern Sports", "International Athletics"] },
+                            { id: 48, subjects: ["Sports & Recreation", "Biology", "Business Studies"], careers: ["Sports Management", "Athletic Marketing", "Sports Agency"] },
+                            { id: 49, subjects: ["Sports & Recreation", "Biology", "Computer Studies"], careers: ["Sports Analytics", "Performance Technology", "Biomechanics"] },
+                            { id: 50, subjects: ["Sports & Recreation", "Biology", "CRE/IRE/HRE"], careers: ["Sports Chaplaincy", "Faith-based Athletics", "Values in Sport"] },
+                            { id: 51, subjects: ["Sports & Recreation", "Biology", "Fasihi ya Kiswahili"], careers: ["Local Sports", "Kenyan Athletics", "Community Coaching"] },
+                            { id: 52, subjects: ["Sports & Recreation", "Biology", "French"], careers: ["International Sports", "Francophone Athletics", "Global Competitions"] },
+                            { id: 53, subjects: ["Sports & Recreation", "Biology", "Geography"], careers: ["Sports Geography", "Olympic Studies", "Event Location"] },
+                            { id: 54, subjects: ["Sports & Recreation", "Biology", "German"], careers: ["Sports Science", "German Athletics", "European Training"] },
+                            { id: 55, subjects: ["Sports & Recreation", "Biology", "History & Citizenship"], careers: ["Olympic History", "Sports Heritage", "Athletic Traditions"] },
+                            { id: 56, subjects: ["Sports & Recreation", "Biology", "Literature in English"], careers: ["Sports Writing", "Athletic Biography", "Sports Journalism"] },
+                            { id: 57, subjects: ["Sports & Recreation", "Biology", "Mandarin"], careers: ["Chinese Sports", "Martial Arts", "Asian Athletics"] },
+                            { id: 58, subjects: ["Sports & Recreation", "Biology", "Advanced Mathematics"], careers: ["Sports Statistics", "Performance Analytics", "Training Optimization"] },
+                            { id: 59, subjects: ["Sports & Recreation", "Biology", "Media Technology"], careers: ["Sports Broadcasting", "Athletic Photography", "Sports Media"] },
+                            { id: 60, subjects: ["Sports & Recreation", "General Science", "Arabic"], careers: ["Sports Science", "Middle Eastern Sports Medicine", "International Health"] },
+                            { id: 61, subjects: ["Sports & Recreation", "General Science", "Business Studies"], careers: ["Sports Business", "Fitness Industry", "Recreation Management"] },
+                            { id: 62, subjects: ["Sports & Recreation", "General Science", "Computer Studies"], careers: ["Wearable Technology", "Fitness Apps", "Sports Tech"] },
+                            { id: 63, subjects: ["Sports & Recreation", "General Science", "CRE/IRE/HRE"], careers: ["Holistic Health", "Mind-Body Wellness", "Ethical Sport"] },
+                            { id: 64, subjects: ["Sports & Recreation", "General Science", "Fasihi ya Kiswahili"], careers: ["Local Sports", "Community Fitness", "Kenyan Athletics"] },
+                            { id: 65, subjects: ["Sports & Recreation", "General Science", "French"], careers: ["International Sports Science", "Francophone Athletics", "Global Health"] },
+                            { id: 66, subjects: ["Sports & Recreation", "General Science", "Geography"], careers: ["Sports Tourism", "Event Geography", "Olympic Locations"] },
+                            { id: 67, subjects: ["Sports & Recreation", "General Science", "German"], careers: ["European Sports Science", "German Training Methods", "Athletic Research"] },
+                            { id: 68, subjects: ["Sports & Recreation", "General Science", "History & Citizenship"], careers: ["Sports History", "Olympic Movement", "Physical Culture"] },
+                            { id: 69, subjects: ["Sports & Recreation", "General Science", "Literature in English"], careers: ["Sports Writing", "Fitness Journalism", "Health Communication"] },
+                            { id: 70, subjects: ["Sports & Recreation", "General Science", "Mandarin"], careers: ["Traditional Chinese Medicine", "Martial Arts Science", "Asian Fitness"] },
+                            { id: 71, subjects: ["Sports & Recreation", "General Science", "Advanced Mathematics"], careers: ["Sports Analytics", "Performance Metrics", "Training Science"] },
+                            { id: 72, subjects: ["Sports & Recreation", "General Science", "Media Technology"], careers: ["Sports Media", "Broadcast Athletics", "Digital Sports"] }
+                        ]
+                    }
+                }
+            }
+        };
+
+        // ---------- CAREER CATALOG FOR AI MATCHING ----------
+        const careerCatalog = [];
+        
+        // Build career catalog from all combinations
+        Object.keys(SENIOR_PATHWAYS).forEach(pathwayKey => {
+            const pathway = SENIOR_PATHWAYS[pathwayKey];
+            Object.keys(pathway.tracks).forEach(trackKey => {
+                const track = pathway.tracks[trackKey];
+                track.combinations.forEach(combo => {
+                    combo.subjects.forEach(subject => {
+                        combo.careers.forEach(career => {
+                            // Add unique careers
+                            if (!careerCatalog.some(c => c.name === career)) {
+                                careerCatalog.push({
+                                    id: careerCatalog.length + 1,
+                                    name: career,
+                                    category: pathway.name,
+                                    pathway: pathwayKey,
+                                    track: track.name,
+                                    subjects: combo.subjects,
+                                    baseMatch: Math.floor(Math.random() * 30) + 70, // 70-100
+                                    skills: generateSkillsForCareer(career),
+                                    qualifications: generateQualificationsForCareer(career, pathwayKey)
+                                });
+                            }
+                        });
+                    });
+                });
+            });
+        });
+
+        function generateSkillsForCareer(career) {
+            const skills = {
+                "Medicine": ["Diagnosis", "Patient Care", "Anatomy"],
+                "Engineering": ["Problem Solving", "Design", "Mathematics"],
+                "Law": ["Advocacy", "Legal Research", "Negotiation"],
+                "Business": ["Management", "Marketing", "Finance"],
+                "Arts": ["Creativity", "Visual Communication", "Design"],
+                "Sports": ["Physical Fitness", "Coaching", "Teamwork"],
+                "Education": ["Teaching", "Curriculum Development", "Communication"],
+                "Technology": ["Programming", "Systems Analysis", "Problem Solving"],
+                "Science": ["Research", "Data Analysis", "Laboratory Skills"]
+            };
+            
+            for (let key in skills) {
+                if (career.includes(key)) return skills[key];
+            }
+            return ["Critical Thinking", "Communication", "Problem Solving"];
+        }
+
+        function generateQualificationsForCareer(career, pathway) {
+            const quals = {
+                stem: "Bachelor's degree in relevant STEM field",
+                social: "Bachelor's degree in Social Sciences/Humanities",
+                arts: "Bachelor's degree in Arts/Sports Science"
+            };
+            return quals[pathway] || "Relevant university degree or technical certification";
+        }
+
         // ---------- GLOBAL DATA STORES ----------
         let students = [
-            { id: 1, name: "Wanjiku Muthoni", upi: "123456789012", grade: "Grade 9", gender: "Female", dob: "2009-05-15", school: "Nairobi Girls", pathway: "stem", electives: ["Biology", "Chemistry", "Computer Studies"], regDate: "2023-01-10" },
-            { id: 2, name: "Kamau Otieno", upi: "234567890123", grade: "Grade 10", gender: "Male", dob: "2008-08-22", school: "Mangu High", pathway: "social", electives: ["History", "Geography", "Business Studies"], regDate: "2023-02-15" },
-            { id: 3, name: "Achieng Adhiambo", upi: "345678901234", grade: "Grade 11", gender: "Female", dob: "2007-11-30", school: "Alliance", pathway: "arts", electives: ["Fine Arts", "Music", "Sports Science"], regDate: "2023-03-05" }
+            { id: 1, name: "Wanjiku Muthoni", upi: "123456789012", grade: "Grade 11", gender: "Female", dob: "2008-05-15", pathway: "stem", track: "pure-sciences", subjects: ["Advanced Mathematics", "Biology", "Chemistry"], careers: ["Doctor", "Pharmacist", "Medical Researcher"], regDate: "2023-01-10" },
+            { id: 2, name: "Kamau Otieno", upi: "234567890123", grade: "Grade 10", gender: "Male", dob: "2009-08-22", pathway: "social", track: "humanities-business", subjects: ["Business Studies", "History & Citizenship", "Geography"], careers: ["Economist", "Business Manager", "Policy Analyst"], regDate: "2023-02-15" },
+            { id: 3, name: "Achieng Adhiambo", upi: "345678901234", grade: "Grade 12", gender: "Female", dob: "2007-11-30", pathway: "arts", track: "arts", subjects: ["Fine Arts", "Theatre & Film", "Music & Dance"], careers: ["Film Director", "Graphic Designer", "Musician"], regDate: "2023-03-05" },
+            { id: 4, name: "Odhiambo Omondi", upi: "456789012345", grade: "Grade 10", gender: "Male", dob: "2009-03-12", pathway: "stem", track: "technical-engineering", subjects: ["Aviation", "Physics", "Advanced Mathematics"], careers: ["Aeronautical Engineer", "Pilot", "Flight Engineer"], regDate: "2023-04-20" }
         ];
         
         let assessments = [
             { id: 1, studentId: 1, type: "academic", date: "2024-02-20", scores: [
-                { subject: "Mathematics", mark: 84, level: "EE", points: 8, feedback: "Excellent analytical skills" },
-                { subject: "English", mark: 71, level: "ME", points: 6, feedback: "Good comprehension" },
-                { subject: "Biology", mark: 78, level: "ME", points: 6, feedback: "Strong practical understanding" }
+                { subject: "Advanced Mathematics", mark: 84, level: "EE", points: 8, feedback: "Excellent analytical skills" },
+                { subject: "Biology", mark: 78, level: "ME", points: 6, feedback: "Strong practical understanding" },
+                { subject: "Chemistry", mark: 82, level: "EE", points: 8, feedback: "Exceptional lab skills" }
             ], comment: "Strong STEM potential" },
             { id: 2, studentId: 2, type: "academic", date: "2024-02-22", scores: [
-                { subject: "History", mark: 82, level: "EE", points: 8, feedback: "Excellent analytical writing" },
-                { subject: "Geography", mark: 79, level: "ME", points: 6, feedback: "Good spatial reasoning" },
-                { subject: "Business", mark: 85, level: "EE", points: 8, feedback: "Exceptional numerical ability" }
-            ], comment: "Humanities talent" }
+                { subject: "Business Studies", mark: 85, level: "EE", points: 8, feedback: "Excellent analytical writing" },
+                { subject: "History", mark: 79, level: "ME", points: 6, feedback: "Good critical analysis" },
+                { subject: "Geography", mark: 82, level: "EE", points: 8, feedback: "Exceptional spatial reasoning" }
+            ], comment: "Humanities talent" },
+            { id: 3, studentId: 3, type: "academic", date: "2024-02-25", scores: [
+                { subject: "Fine Arts", mark: 92, level: "EE", points: 8, feedback: "Exceptional creativity" },
+                { subject: "Theatre & Film", mark: 88, level: "EE", points: 8, feedback: "Outstanding performance" },
+                { subject: "Music & Dance", mark: 86, level: "EE", points: 8, feedback: "Natural talent" }
+            ], comment: "Artistic excellence" }
         ];
         
         let psychomotorData = [
-            { id: 1, studentId: 1, date: "2024-03-01", cognitive: "Exceptional", eq: "Very High", interpersonal: "Natural Leader", values: "Integrity, Curiosity", interests: "Robotics, AI, Coding" },
-            { id: 2, studentId: 2, date: "2024-03-05", cognitive: "Strong", eq: "High", interpersonal: "Collaborative", values: "Empathy, Justice", interests: "Debate, History, Public Speaking" }
+            { id: 1, studentId: 1, date: "2024-03-01", cognitive: "Exceptional", eq: "Very High", interpersonal: "Collaborative", values: "Integrity, Curiosity", interests: "Robotics, AI, Coding" },
+            { id: 2, studentId: 2, date: "2024-03-05", cognitive: "Strong", eq: "High", interpersonal: "Natural Leader", values: "Empathy, Justice", interests: "Debate, History, Public Speaking" },
+            { id: 3, studentId: 3, date: "2024-03-08", cognitive: "Exceptional", eq: "Very High", interpersonal: "Communicative", values: "Creativity, Expression", interests: "Painting, Theatre, Music" }
         ];
 
-        // ---------- CAREER CATALOG (EXTENDED WITH SUBJECT MAPPINGS) ----------
-        const careerCatalog = [
-            { id: 1, name: "Software Architect", category: "STEM", pathway: "stem", baseMatch: 90, skills: ["Python","Algorithms","Cloud Computing"], qualifications: "BSc Computer Science/Software Engineering", subjects: ["Computer Studies", "Mathematics", "Physics"] },
-            { id: 2, name: "Civil Engineer", category: "STEM", pathway: "stem", baseMatch: 85, skills: ["AutoCAD","Structural Analysis","Project Management"], qualifications: "BSc Civil Engineering", subjects: ["Physics", "Mathematics", "Chemistry"] },
-            { id: 3, name: "Medical Doctor", category: "STEM", pathway: "stem", baseMatch: 92, skills: ["Diagnostics","Patient Care","Biology"], qualifications: "MBChB", subjects: ["Biology", "Chemistry", "Physics"] },
-            { id: 4, name: "Legal Counsel", category: "Social Sciences", pathway: "social", baseMatch: 88, skills: ["Advocacy","Legal Research","Negotiation"], qualifications: "LLB", subjects: ["History", "Literature", "Business Studies"] },
-            { id: 5, name: "Economist", category: "Social Sciences", pathway: "social", baseMatch: 84, skills: ["Statistics","Policy Analysis","Economic Modeling"], qualifications: "BA Economics", subjects: ["Mathematics", "Geography", "Business Studies"] },
-            { id: 6, name: "Clinical Psychologist", category: "Social Sciences", pathway: "social", baseMatch: 86, skills: ["Counseling","Empathy","Research"], qualifications: "MA Clinical Psychology", subjects: ["Biology", "History", "Religious Education"] },
-            { id: 7, name: "Multimedia Artist", category: "Arts & Sports", pathway: "arts", baseMatch: 92, skills: ["Adobe Creative Suite","3D Animation","Visual Design"], qualifications: "Diploma/Degree in Fine Arts", subjects: ["Fine Arts", "Music", "Computer Studies"] },
-            { id: 8, name: "Sports Scientist", category: "Arts & Sports", pathway: "arts", baseMatch: 86, skills: ["Exercise Physiology","Nutrition","Coaching"], qualifications: "BSc Sports Science", subjects: ["Biology", "Sports Science", "Chemistry"] },
-            { id: 9, name: "Film Director", category: "Arts & Sports", pathway: "arts", baseMatch: 85, skills: ["Storytelling","Cinematography","Leadership"], qualifications: "Degree in Film/Theatre", subjects: ["Fine Arts", "Music", "Literature"] },
-            { id: 10, name: "Data Scientist", category: "STEM", pathway: "stem", baseMatch: 94, skills: ["Machine Learning","Statistics","Python"], qualifications: "BSc Data Science/CS", subjects: ["Mathematics", "Computer Studies", "Physics"] }
-        ];
-
-        // ---------- GRADING & WEIGHTS (EDITABLE) ----------
+        // ---------- GRADING & WEIGHTS ----------
         let gradingSettings = {
             EE: { color: '#006600', points: 8 },
             ME: { color: '#1a75ff', points: 6 },
@@ -907,22 +1664,20 @@
         
         let careerWeights = { 
             academic: 40, 
-            psychomotor: 35, 
-            subject: 25 
+            subject: 35, 
+            psychomotor: 25 
         };
 
-        // ---------- SCHOOL IDENTITY ----------
         let schoolIdentity = {
-            name: "Kenya CBC Career Pathway System",
-            address: "P.O. Box 30040-00100, Nairobi | motto: 'Excellence & Integrity'",
+            name: "Kenya CBC Senior School",
+            address: "P.O. Box 30040-00100, Nairobi | motto: 'Excellence, Integrity & Innovation'",
             logo: null
         };
 
-        // ---------- AUTH / SESSION ----------
         let currentUser = null;
-        let nextStudentId = 4;
-        let nextAssessmentId = 3;
-        let nextPsychomotorId = 3;
+        let nextStudentId = 5;
+        let nextAssessmentId = 4;
+        let nextPsychomotorId = 4;
 
         // ---------- DOM ELEMENTS ----------
         const overlay = document.getElementById('login-overlay');
@@ -941,10 +1696,14 @@
         }
 
         function getPathwayName(p) { 
-            return { stem:'STEM', social:'Social Sciences', arts:'Arts & Sports' }[p] || p; 
+            return SENIOR_PATHWAYS[p]?.name || p; 
+        }
+        
+        function getTrackName(pathway, track) {
+            return SENIOR_PATHWAYS[pathway]?.tracks[track]?.name || track;
         }
 
-        // ---------- AI GUIDED CAREER ANALYSIS – FULLY FIXED & ACCURATE ----------
+        // ---------- AI CAREER ANALYSIS ----------
         function aiCareerAnalysis(studentId) {
             const student = students.find(s => s.id === parseInt(studentId));
             if (!student) return [];
@@ -954,86 +1713,179 @@
             const latestAcademic = studentAssessments.length ? 
                 studentAssessments.sort((a,b)=>new Date(b.date)-new Date(a.date))[0] : null;
             
-            // Calculate academic score (0-100)
-            let academicScore = 50; // default
+            let academicScore = 50;
             if (latestAcademic && latestAcademic.scores && latestAcademic.scores.length) {
                 const avgPoints = latestAcademic.scores.reduce((sum,s)=>sum + (s.points || 0),0) / latestAcademic.scores.length;
-                academicScore = (avgPoints / 8) * 100; // normalize to %
+                academicScore = (avgPoints / 8) * 100;
             }
 
             // Get psychomotor data
             const psych = psychomotorData.find(p => p.studentId === parseInt(studentId));
-            
-            // Calculate psychomotor score (0-100)
             let psychScore = 50;
             if (psych) {
-                // Cognitive score
                 if (psych.cognitive.includes('Exceptional')) psychScore = 95;
                 else if (psych.cognitive.includes('Strong')) psychScore = 80;
                 else if (psych.cognitive.includes('Average')) psychScore = 65;
-                else if (psych.cognitive.includes('Developing')) psychScore = 50;
+                else psychScore = 50;
                 
-                // EQ bonus
                 if (psych.eq.includes('Very High')) psychScore += 10;
                 else if (psych.eq.includes('High')) psychScore += 5;
                 else if (psych.eq.includes('Moderate')) psychScore += 0;
                 else psychScore -= 5;
                 
-                // Cap at 0-100
                 psychScore = Math.min(100, Math.max(0, psychScore));
             }
 
-            // Student electives
-            const studentElectives = student.electives || [];
-            
-            // Calculate career scores
-            const careerScores = careerCatalog.map(career => {
-                // 1. Subject combination match (0-100)
-                let subjectMatch = 0;
-                if (career.subjects && career.subjects.length) {
-                    const matched = career.subjects.filter(sub => 
-                        studentElectives.some(e => e.toLowerCase().includes(sub.toLowerCase()))
-                    ).length;
-                    subjectMatch = (matched / career.subjects.length) * 100;
+            // Find matching careers based on subject combination
+            let matchedCareers = [];
+            const pathway = SENIOR_PATHWAYS[student.pathway];
+            if (pathway) {
+                const track = pathway.tracks[student.track];
+                if (track) {
+                    // Find exact combination match
+                    const exactMatch = track.combinations.find(c => 
+                        JSON.stringify(c.subjects.sort()) === JSON.stringify(student.subjects.sort())
+                    );
+                    
+                    if (exactMatch) {
+                        exactMatch.careers.forEach(career => {
+                            matchedCareers.push({
+                                name: career,
+                                category: pathway.name,
+                                pathway: student.pathway,
+                                matchScore: Math.round(academicScore * 0.4 + psychScore * 0.25 + 85 * 0.35),
+                                academicScore: Math.round(academicScore),
+                                psychScore: Math.round(psychScore),
+                                subjectMatch: 100,
+                                skills: generateSkillsForCareer(career),
+                                qualifications: generateQualificationsForCareer(career, student.pathway)
+                            });
+                        });
+                    }
                 }
-                
-                // 2. Pathway match bonus (0-30)
-                let pathwayBonus = (career.pathway === student.pathway) ? 25 : 0;
-                
-                // 3. Weighted total using configured weights
-                let total = 
-                    (academicScore * (careerWeights.academic / 100)) +
-                    (psychScore * (careerWeights.psychomotor / 100)) +
-                    (subjectMatch * (careerWeights.subject / 100)) +
-                    pathwayBonus;
-                
-                // Blend with base career match (70% calculated, 30% base)
-                total = (total * 0.7) + (career.baseMatch * 0.3);
-                
-                // Ensure within bounds
-                total = Math.min(99, Math.max(30, Math.round(total)));
-                
-                return { 
-                    ...career, 
-                    matchScore: total,
-                    academicScore: Math.round(academicScore),
-                    psychScore: Math.round(psychScore),
-                    subjectMatch: Math.round(subjectMatch)
-                };
-            }).sort((a,b) => b.matchScore - a.matchScore);
+            }
             
-            return careerScores.slice(0, 6); // Top 6 careers
+            // If no exact match, find similar combinations
+            if (matchedCareers.length === 0) {
+                matchedCareers = careerCatalog
+                    .filter(c => c.pathway === student.pathway)
+                    .map(c => ({
+                        ...c,
+                        matchScore: Math.round(academicScore * 0.4 + psychScore * 0.25 + 70 * 0.35),
+                        academicScore: Math.round(academicScore),
+                        psychScore: Math.round(psychScore),
+                        subjectMatch: 70
+                    }));
+            }
+            
+            return matchedCareers.sort((a,b) => b.matchScore - a.matchScore).slice(0, 5);
         }
 
-        // ---------- GRADING COLOR APPLICATION ----------
-        function applyGradingColors() {
-            document.documentElement.style.setProperty('--grade-ee', gradingSettings.EE.color);
-            document.documentElement.style.setProperty('--grade-me', gradingSettings.ME.color);
-            document.documentElement.style.setProperty('--grade-ae', gradingSettings.AE.color);
-            document.documentElement.style.setProperty('--grade-be', gradingSettings.BE.color);
+        // ---------- STUDENT FORM DYNAMICS ----------
+        function initStudentForm() {
+            const pathwaySelect = document.getElementById('student-pathway');
+            const trackSelect = document.getElementById('student-track');
+            const trackDiv = document.getElementById('track-selection');
+            const combosDiv = document.getElementById('subject-combinations');
+            const combosList = document.getElementById('combinations-list');
+            const summaryDiv = document.getElementById('selected-subjects-summary');
+            const summarySubjects = document.getElementById('summary-subjects');
+            const summaryCareers = document.getElementById('summary-careers');
+            
+            pathwaySelect.addEventListener('change', function() {
+                const pathway = this.value;
+                if (pathway && SENIOR_PATHWAYS[pathway]) {
+                    // Show track selection
+                    trackDiv.style.display = 'block';
+                    trackSelect.innerHTML = '<option value="">-- Select Track --</option>';
+                    
+                    Object.keys(SENIOR_PATHWAYS[pathway].tracks).forEach(trackKey => {
+                        const track = SENIOR_PATHWAYS[pathway].tracks[trackKey];
+                        const option = document.createElement('option');
+                        option.value = trackKey;
+                        option.textContent = track.name;
+                        trackSelect.appendChild(option);
+                    });
+                    
+                    combosDiv.style.display = 'none';
+                    summaryDiv.style.display = 'none';
+                } else {
+                    trackDiv.style.display = 'none';
+                    combosDiv.style.display = 'none';
+                    summaryDiv.style.display = 'none';
+                }
+            });
+            
+            trackSelect.addEventListener('change', function() {
+                const pathway = pathwaySelect.value;
+                const track = this.value;
+                
+                if (pathway && track && SENIOR_PATHWAYS[pathway]?.tracks[track]) {
+                    // Show combinations
+                    combosDiv.style.display = 'block';
+                    const trackData = SENIOR_PATHWAYS[pathway].tracks[track];
+                    
+                    combosList.innerHTML = '';
+                    trackData.combinations.slice(0, 20).forEach(combo => { // Show first 20 for performance
+                        const comboDiv = document.createElement('div');
+                        comboDiv.className = 'combination-option';
+                        comboDiv.setAttribute('data-subjects', JSON.stringify(combo.subjects));
+                        comboDiv.setAttribute('data-careers', combo.careers.join(', '));
+                        comboDiv.innerHTML = `
+                            <div class="combination-subjects">
+                                <i class="fas fa-check-circle"></i> ${combo.subjects.join(' · ')}
+                            </div>
+                            <div class="combination-careers">
+                                <strong>Careers:</strong> ${combo.careers.slice(0, 3).join(', ')}${combo.careers.length > 3 ? '...' : ''}
+                            </div>
+                        `;
+                        
+                        comboDiv.addEventListener('click', function() {
+                            // Remove selected class from all
+                            document.querySelectorAll('.combination-option').forEach(el => {
+                                el.classList.remove('selected');
+                            });
+                            this.classList.add('selected');
+                            
+                            // Update summary
+                            const subjects = JSON.parse(this.dataset.subjects);
+                            const careers = this.dataset.careers;
+                            
+                            summarySubjects.innerHTML = subjects.join(' · ');
+                            summaryCareers.innerHTML = `<strong>Recommended Careers:</strong> ${careers}`;
+                            summaryDiv.style.display = 'block';
+                            
+                            // Store selected values
+                            document.getElementById('student-subjects').value = JSON.stringify(subjects);
+                            document.getElementById('student-careers').value = careers;
+                        });
+                        
+                        combosList.appendChild(comboDiv);
+                    });
+                    
+                    // Add note
+                    const note = document.createElement('p');
+                    note.style.marginTop = '1rem';
+                    note.style.fontSize = '0.85rem';
+                    note.style.color = '#666';
+                    note.innerHTML = '<i class="fas fa-info-circle"></i> Showing 20 of ' + trackData.combinations.length + ' combinations. Search feature coming soon.';
+                    combosList.appendChild(note);
+                }
+            });
+            
+            // Add hidden fields for storing selections
+            const subjectsInput = document.createElement('input');
+            subjectsInput.type = 'hidden';
+            subjectsInput.id = 'student-subjects';
+            const careersInput = document.createElement('input');
+            careersInput.type = 'hidden';
+            careersInput.id = 'student-careers';
+            
+            document.getElementById('student-form').appendChild(subjectsInput);
+            document.getElementById('student-form').appendChild(careersInput);
         }
 
-        // ---------- RENDER ALL TABLES ----------
+        // ---------- RENDER FUNCTIONS ----------
         function renderStudentTable() {
             const tbody = document.getElementById('students-table-body');
             if (!tbody) return;
@@ -1043,7 +1895,8 @@
                 <td>${s.upi}</td>
                 <td>${s.grade}</td>
                 <td>${getPathwayName(s.pathway)}</td>
-                <td>${s.electives?.slice(0,2).join(', ') || ''}${s.electives?.length > 2 ? '...' : ''}</td>
+                <td>${getTrackName(s.pathway, s.track)}</td>
+                <td>${s.subjects?.slice(0,2).join(', ') || ''}${s.subjects?.length > 2 ? '...' : ''}</td>
                 <td><div class="table-actions">
                     <button class="btn btn-small btn-primary" onclick="editStudent(${s.id})"><i class="fas fa-edit"></i></button>
                     <button class="btn btn-small btn-danger" onclick="deleteStudent(${s.id})"><i class="fas fa-trash"></i></button>
@@ -1098,23 +1951,11 @@
                     students.forEach(s => {
                         const opt = document.createElement('option');
                         opt.value = s.id;
-                        opt.textContent = `${s.name} (${s.upi.slice(-4)})`;
+                        opt.textContent = `${s.name} (${s.grade})`;
                         sel.appendChild(opt);
                     });
                 }
             });
-            
-            // Psychomotor dropdown
-            const psychSel = document.getElementById('psychomotor-student-select');
-            if (psychSel) {
-                psychSel.innerHTML = '<option value="">— Select student —</option>';
-                students.forEach(s => {
-                    const opt = document.createElement('option');
-                    opt.value = s.id;
-                    opt.textContent = `${s.name} (${s.upi.slice(-4)})`;
-                    psychSel.appendChild(opt);
-                });
-            }
         }
 
         function renderDashboardStats() {
@@ -1122,7 +1963,6 @@
             document.getElementById('assessments-completed').innerText = assessments.length;
             document.getElementById('pathways-generated').innerText = students.length;
             
-            // Calculate average career match across students with data
             let totalMatch = 0;
             let count = 0;
             students.forEach(s => {
@@ -1136,7 +1976,7 @@
             document.getElementById('avg-match').innerText = avgMatch + '%';
             
             document.getElementById('recent-students-list').innerHTML = students.slice(-3).reverse().map(s => 
-                `<div style="padding:0.5rem 0; border-bottom:1px solid rgba(255,255,255,0.1);">🧑‍🎓 <strong>${s.name}</strong> — ${s.grade}</div>`
+                `<div style="padding:0.5rem 0; border-bottom:1px solid rgba(255,255,255,0.1);">🧑‍🎓 <strong>${s.name}</strong> — ${s.grade} · ${getTrackName(s.pathway, s.track)}</div>`
             ).join('');
             
             document.getElementById('assessment-status-card').innerHTML = `
@@ -1146,10 +1986,11 @@
             `;
         }
 
-        // ---------- CRUD: STUDENTS ----------
+        // ---------- CRUD: STUDENTS (FULLY FUNCTIONAL) ----------
         window.editStudent = function(id) {
             const student = students.find(s => s.id === id);
             if (!student) return;
+            
             document.getElementById('student-id').value = student.id;
             document.getElementById('student-name').value = student.name;
             document.getElementById('student-upi').value = student.upi;
@@ -1157,9 +1998,31 @@
             document.getElementById('student-gender').value = student.gender;
             document.getElementById('student-dob').value = student.dob || '';
             document.getElementById('student-pathway').value = student.pathway;
+            
+            // Trigger change to show tracks
+            const event = new Event('change');
+            document.getElementById('student-pathway').dispatchEvent(event);
+            
+            // Set track after a short delay
+            setTimeout(() => {
+                document.getElementById('student-track').value = student.track;
+                document.getElementById('student-track').dispatchEvent(event);
+                
+                // Set subjects after combinations load
+                setTimeout(() => {
+                    const combos = document.querySelectorAll('.combination-option');
+                    combos.forEach(combo => {
+                        const subjects = JSON.parse(combo.dataset.subjects);
+                        if (JSON.stringify(subjects.sort()) === JSON.stringify(student.subjects.sort())) {
+                            combo.classList.add('selected');
+                            combo.click();
+                        }
+                    });
+                }, 500);
+            }, 300);
+            
             document.getElementById('student-modal-title').innerText = 'Edit Student';
             openStudentModal();
-            // In production, populate electives
         };
         
         window.deleteStudent = function(id) {
@@ -1177,10 +2040,56 @@
         }
         
         function closeStudentModal() { 
-            document.getElementById('student-modal').classList.remove('active'); 
+            document.getElementById('student-modal').classList.remove('active');
+            document.getElementById('student-form').reset();
+            document.getElementById('track-selection').style.display = 'none';
+            document.getElementById('subject-combinations').style.display = 'none';
+            document.getElementById('selected-subjects-summary').style.display = 'none';
         }
 
-        // ---------- CRUD: ASSESSMENTS – FULLY FUNCTIONAL ----------
+        // ---------- STUDENT FORM SUBMIT ----------
+        document.getElementById('student-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const id = document.getElementById('student-id').value;
+            const subjects = document.getElementById('student-subjects').value;
+            const careers = document.getElementById('student-careers').value;
+            
+            if (!subjects) {
+                showNotification('Please select a subject combination', 'error');
+                return;
+            }
+            
+            const studentData = {
+                id: id ? parseInt(id) : nextStudentId++,
+                name: document.getElementById('student-name').value,
+                upi: document.getElementById('student-upi').value,
+                grade: document.getElementById('student-grade').value,
+                gender: document.getElementById('student-gender').value,
+                dob: document.getElementById('student-dob').value,
+                pathway: document.getElementById('student-pathway').value,
+                track: document.getElementById('student-track').value,
+                subjects: JSON.parse(subjects),
+                careers: careers.split(', '),
+                regDate: new Date().toISOString().split('T')[0]
+            };
+            
+            if (id) {
+                // Update
+                const index = students.findIndex(s => s.id === parseInt(id));
+                if (index !== -1) students[index] = studentData;
+                showNotification('Student updated successfully', 'success');
+            } else {
+                // Create
+                students.push(studentData);
+                showNotification('Student enrolled successfully', 'success');
+            }
+            
+            renderAll();
+            closeStudentModal();
+        });
+
+        // ---------- ASSESSMENT FUNCTIONS ----------
         window.editAssessment = function(id) {
             const assessment = assessments.find(a => a.id === id);
             if (!assessment) return;
@@ -1194,24 +2103,21 @@
             document.getElementById('modal-assessment-type').value = assessment.type;
             document.getElementById('assessment-date').value = assessment.date;
             
-            // Show appropriate panel
             document.getElementById('academic-scores-panel').classList.add('hidden');
             document.getElementById('psychometric-panel').classList.add('hidden');
             document.getElementById('physical-panel').classList.add('hidden');
             
             if (assessment.type === 'academic') {
                 document.getElementById('academic-scores-panel').classList.remove('hidden');
-                // Populate academic scores
                 const container = document.getElementById('academic-scores-list');
                 container.innerHTML = '';
                 if (assessment.scores) {
-                    assessment.scores.forEach((score, index) => {
+                    assessment.scores.forEach(score => {
                         addSubjectRow(score.subject, score.mark, score.level);
                     });
                 }
             } else if (assessment.type === 'psychometric') {
                 document.getElementById('psychometric-panel').classList.remove('hidden');
-                // Set psychometric values if available
                 if (assessment.cognitive) document.getElementById('cognitive-level').value = assessment.cognitive;
                 if (assessment.eq) document.getElementById('eq-level').value = assessment.eq;
                 if (assessment.learningStyle) document.getElementById('learning-style').value = assessment.learningStyle;
@@ -1233,13 +2139,10 @@
             }
         };
         
-        // Function to add subject row in assessment form
         function addSubjectRow(subject = '', mark = '', level = '') {
             const container = document.getElementById('academic-scores-list');
-            const rowId = 'row-' + Date.now() + '-' + Math.random();
             const row = document.createElement('div');
             row.className = 'subject-score-row';
-            row.id = rowId;
             row.innerHTML = `
                 <input type="text" class="form-input subject-name" placeholder="Subject" value="${subject}">
                 <input type="number" class="form-input subject-mark" placeholder="Mark 0-100" min="0" max="100" value="${mark}">
@@ -1253,7 +2156,6 @@
             `;
             container.appendChild(row);
             
-            // Auto-calculate level based on mark
             const markInput = row.querySelector('.subject-mark');
             const levelSelect = row.querySelector('.subject-level');
             markInput.addEventListener('input', function() {
@@ -1265,7 +2167,7 @@
             });
         }
 
-        // ---------- CRUD: PSYCHOMOTOR – FULLY FUNCTIONAL ----------
+        // ---------- PSYCHOMOTOR CRUD ----------
         window.editPsychomotor = function(id) {
             const psych = psychomotorData.find(p => p.id === id);
             if (!psych) return;
@@ -1294,7 +2196,7 @@
             }
         };
 
-        // ---------- PROFESSIONAL REPORT GENERATOR – WITH PSYCHOMOTOR, DYNAMIC PAPER ----------
+        // ---------- REPORT GENERATOR ----------
         function generateOfficialReport(studentId = null) {
             let student;
             if (studentId && studentId !== '') {
@@ -1303,16 +2205,17 @@
             if (!student) {
                 student = { 
                     id: null, name: '[ STUDENT FULL NAME ]', upi: 'UPI-________', 
-                    grade: 'Grade __', gender: '—', dob: '—', school: '—', 
-                    pathway: 'stem', electives: ['Subject 1', 'Subject 2', 'Subject 3'] 
+                    grade: 'Grade __', gender: '—', dob: '—', 
+                    pathway: 'stem', track: 'pure-sciences',
+                    subjects: ['Subject 1', 'Subject 2', 'Subject 3'],
+                    careers: ['Career 1', 'Career 2', 'Career 3']
                 };
             }
 
             const psych = psychomotorData.find(p => p.studentId === student.id);
             const careerRecs = student.id ? aiCareerAnalysis(student.id) : 
-                careerCatalog.filter(c => c.pathway === student.pathway).slice(0,3).map(c => ({...c, matchScore: c.baseMatch}));
+                careerCatalog.filter(c => c.pathway === student.pathway).slice(0,3);
             
-            // Academic scores
             let academicRows = '';
             const stuAssess = assessments.filter(a => a.studentId === student.id && a.type === 'academic').pop();
             if (stuAssess?.scores) {
@@ -1321,7 +2224,6 @@
                 });
             }
 
-            // Psychomotor section – FULLY INCLUDED
             let psychHtml = '';
             if (psych) {
                 psychHtml = `<div class="print-section">
@@ -1335,15 +2237,14 @@
                 </div>`;
             }
 
-            // Career rows
             let careerRows = '';
             careerRecs.slice(0, 4).forEach((c, idx) => { 
                 careerRows += `<tr>
                     <td><strong>${c.name}</strong></td>
-                    <td>${c.category}</td>
-                    <td><span style="font-weight:bold; color:${idx === 0 ? '#006600' : '#333'};">${c.matchScore}%</span></td>
-                    <td>${c.skills.slice(0,2).join(', ')}</td>
-                    <td>${c.qualifications}</td>
+                    <td>${c.category || 'N/A'}</td>
+                    <td><span style="font-weight:bold; color:${idx === 0 ? '#006600' : '#333'};">${c.matchScore || c.baseMatch || 85}%</span></td>
+                    <td>${c.skills?.slice(0,2).join(', ') || 'Critical Thinking, Communication'}</td>
+                    <td>${c.qualifications || 'Bachelor\'s degree'}</td>
                 </tr>`; 
             });
 
@@ -1360,11 +2261,13 @@
                 </div>
                 
                 <div class="print-section">
-                    <h3>📋 LEARNER BIOGRAPHY</h3>
+                    <h3>📋 LEARNER BIOGRAPHY - SENIOR SCHOOL</h3>
                     <table class="print-table">
                         <tr><th style="width:20%;">Full Name</th><td style="width:30%;">${student.name}</td><th style="width:20%;">Grade</th><td>${student.grade}</td></tr>
                         <tr><th>Date of Birth</th><td>${student.dob}</td><th>Gender</th><td>${student.gender}</td></tr>
-                        <tr><th>Pathway</th><td>${getPathwayName(student.pathway)}</td><th>Electives</th><td>${student.electives?.join(', ') || ''}</td></tr>
+                        <tr><th>Pathway</th><td>${getPathwayName(student.pathway)}</td><th>Track</th><td>${getTrackName(student.pathway, student.track)}</td></tr>
+                        <tr><th>Core Subjects</th><td colspan="3">English, Kiswahili/KSL, Mathematics, Community Service Learning</td></tr>
+                        <tr><th>Elective Subjects</th><td colspan="3">${student.subjects?.join(', ') || ''}</td></tr>
                     </table>
                 </div>
                 
@@ -1379,25 +2282,25 @@
                 ${psychHtml}
                 
                 <div class="print-section">
-                    <h3>🎯 AI CAREER COMPATIBILITY ANALYSIS</h3>
+                    <h3>🎯 SENIOR SCHOOL CAREER COMPATIBILITY ANALYSIS</h3>
                     <table class="print-table">
                         <thead><tr><th>Recommended Career</th><th>Sector</th><th>Match</th><th>Core Skills</th><th>Entry Requirements</th></tr></thead>
                         <tbody>${careerRows || '<tr><td colspan="5" style="text-align:center;">Complete assessments to generate careers</td></tr>'}</tbody>
                     </table>
                     <div class="ai-insight-box">
                         <i class="fas fa-brain" style="margin-right:10px;"></i> 
-                        <strong>AI-GUIDED INSIGHT:</strong> Based on subject combination (${student.electives?.slice(0,2).join(', ') || '—'}), 
-                        academic performance, and psychometric profile, the optimal career pathway is 
+                        <strong>AI-GUIDED INSIGHT:</strong> Based on your subject combination (${student.subjects?.slice(0,2).join(', ') || '—'}), 
+                        academic performance, and psychometric profile, your optimal career pathway is 
                         <strong>${careerRecs[0]?.name || 'N/A'}</strong> with ${careerRecs[0]?.matchScore || 0}% compatibility.
                         ${psych ? `Psychomotor assessment shows ${psych.cognitive.toLowerCase()} cognitive ability and ${psych.eq.toLowerCase()} emotional intelligence.` : ''}
                     </div>
                 </div>
                 
                 <div class="print-section">
-                    <h3>🗂️ COMPETENCY DEVELOPMENT ROADMAP</h3>
+                    <h3>🗂️ SENIOR SCHOOL COMPETENCY ROADMAP</h3>
                     <ul style="list-style-type:none; padding-left:0;">
                         <li style="padding:0.7rem; background:#f0fdf4; margin-bottom:0.7rem; border-left:8px solid #0e7c5e;">
-                            ✅ Strengthen <strong>${careerRecs[0]?.skills[0] || 'critical thinking'}</strong> through CBC project-based learning and mentorship.
+                            ✅ Strengthen <strong>${careerRecs[0]?.skills?.[0] || 'critical thinking'}</strong> through CBC project-based learning and mentorship.
                         </li>
                         <li style="padding:0.7rem; background:#fff4e6; margin-bottom:0.7rem; border-left:8px solid #b45309;">
                             ✅ Participate in <strong>career exposure activities</strong> (job shadowing, industry visits, career fairs).
@@ -1424,7 +2327,7 @@
                 
                 <div style="margin-top:1.5rem; font-size:0.7rem; color:#555; text-align:center; border-top:1px solid #ccc; padding-top:1rem;">
                     <i class="fas fa-fingerprint"></i> CBC VERIFICATION: KENYA/CBC/${Date.now().toString().slice(-8)}/${student.upi.slice(-4) || 'NEW'} 
-                    • This is an official computer-generated report under the Kenyan CBC framework.
+                    • This is an official computer-generated report under the Kenyan CBC Senior School framework.
                 </div>
             </div>`;
         }
@@ -1433,7 +2336,7 @@
             document.getElementById('printable-report').innerHTML = generateOfficialReport(studentId);
         }
 
-        // ---------- SETTINGS: LOGO, GRADING, WEIGHTS ----------
+        // ---------- SETTINGS ----------
         document.getElementById('logo-upload')?.addEventListener('change', function(e) {
             const file = e.target.files[0];
             if (file) {
@@ -1451,7 +2354,7 @@
 
         window.saveGradingSettings = function() {
             gradingSettings = {
-                EE: { color: document.getElementById('grade-ee-color').value, points: parseInt(document.getElementById('grade-ee-points').value) || 8 },
+                EE: { color: document.getElementById('grade-ee-color').value, points: 8 },
                 ME: { color: document.getElementById('grade-me-color').value, points: 6 },
                 AE: { color: document.getElementById('grade-ae-color').value, points: 4 },
                 BE: { color: document.getElementById('grade-be-color').value, points: 2 }
@@ -1463,8 +2366,8 @@
         window.saveWeights = function() {
             careerWeights = {
                 academic: parseInt(document.getElementById('weight-academic').value) || 40,
-                psychomotor: parseInt(document.getElementById('weight-psychomotor').value) || 35,
-                subject: parseInt(document.getElementById('weight-subject').value) || 25
+                subject: parseInt(document.getElementById('weight-subject').value) || 35,
+                psychomotor: parseInt(document.getElementById('weight-psychomotor').value) || 25
             };
             showNotification('AI career weights saved', 'success');
         };
@@ -1477,14 +2380,21 @@
             showNotification('All system settings saved successfully!', 'success');
         };
 
+        function applyGradingColors() {
+            document.documentElement.style.setProperty('--grade-ee', gradingSettings.EE.color);
+            document.documentElement.style.setProperty('--grade-me', gradingSettings.ME.color);
+            document.documentElement.style.setProperty('--grade-ae', gradingSettings.AE.color);
+            document.documentElement.style.setProperty('--grade-be', gradingSettings.BE.color);
+        }
+
         // ---------- AUTHENTICATION ----------
         function handleLogin(e) {
             e.preventDefault();
             const user = document.getElementById('login-username').value.trim();
             const pwd = document.getElementById('login-password').value;
             const valid = { 'admin':'administrator', 'user':'user', 'teacher':'teacher', 'demo':'demo' };
-            const names = { 'admin':'System Administrator', 'user':'CBC Teacher', 'teacher':'Guest Educator', 'demo':'Demo User' };
-            const inits = { 'admin':'SA', 'user':'CT', 'teacher':'GE', 'demo':'DU' };
+            const names = { 'admin':'System Administrator', 'user':'CBC Teacher', 'teacher':'Senior Educator', 'demo':'Demo User' };
+            const inits = { 'admin':'SA', 'user':'CT', 'teacher':'SE', 'demo':'DU' };
             
             if (valid[user] && valid[user] === pwd) {
                 currentUser = { user, displayName: names[user], initials: inits[user] };
@@ -1532,23 +2442,19 @@
             renderDashboardStats();
         }
 
-        // ---------- EVENT LISTENERS – FULL BINDING ----------
+        // ---------- EVENT LISTENERS ----------
         function bindEvents() {
-            // Login
             document.getElementById('login-form').addEventListener('submit', handleLogin);
             
-            // Password toggle
             document.getElementById('password-toggle').addEventListener('click', function() {
                 const pwd = document.getElementById('login-password');
                 pwd.type = pwd.type === 'password' ? 'text' : 'password';
                 document.getElementById('password-icon').className = pwd.type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
             });
             
-            // Logout buttons
             document.getElementById('logout-btn').addEventListener('click', logout);
             document.getElementById('nav-logout').addEventListener('click', logout);
             
-            // Navigation tabs
             document.querySelectorAll('.nav-tab').forEach(tab => {
                 tab.addEventListener('click', function(e) {
                     if (this.id === 'nav-logout') return;
@@ -1567,28 +2473,22 @@
                 });
             });
             
-            // Dashboard refresh
             document.getElementById('refresh-dash').addEventListener('click', function() {
                 renderAll();
                 showNotification('Dashboard refreshed', 'success');
             });
             
-            // Student modal
             document.getElementById('add-student-btn').addEventListener('click', function() {
                 document.getElementById('student-form').reset();
                 document.getElementById('student-id').value = '';
-                document.getElementById('student-modal-title').innerText = 'Add New Student';
+                document.getElementById('student-modal-title').innerText = 'Enroll New Senior School Student';
+                document.getElementById('track-selection').style.display = 'none';
+                document.getElementById('subject-combinations').style.display = 'none';
+                document.getElementById('selected-subjects-summary').style.display = 'none';
                 openStudentModal();
             });
             
             document.getElementById('close-student-modal').addEventListener('click', closeStudentModal);
-            
-            document.getElementById('student-form').addEventListener('submit', function(e) {
-                e.preventDefault();
-                // Simple save for demo
-                showNotification('Student saved successfully (demo)', 'success');
-                closeStudentModal();
-            });
             
             // Assessment form
             document.getElementById('assessment-student').addEventListener('change', function() {
@@ -1596,7 +2496,6 @@
                 const type = document.getElementById('assessment-type').value;
                 document.getElementById('start-assessment-btn').disabled = !studentId || !type;
                 
-                // Update AI insight
                 if (studentId) {
                     const careers = aiCareerAnalysis(parseInt(studentId));
                     if (careers.length) {
@@ -1617,7 +2516,6 @@
                 const student = students.find(s => s.id == studentId);
                 if (!student) return;
                 
-                // Reset form
                 document.getElementById('assessment-form').reset();
                 document.getElementById('assessment-id').value = '';
                 document.getElementById('assessment-student-id').value = student.id;
@@ -1626,7 +2524,6 @@
                 const type = document.getElementById('assessment-type').value;
                 document.getElementById('modal-assessment-type').value = type;
                 
-                // Show appropriate panel
                 document.getElementById('academic-scores-panel').classList.add('hidden');
                 document.getElementById('psychometric-panel').classList.add('hidden');
                 document.getElementById('physical-panel').classList.add('hidden');
@@ -1634,7 +2531,7 @@
                 if (type === 'academic') {
                     document.getElementById('academic-scores-panel').classList.remove('hidden');
                     document.getElementById('academic-scores-list').innerHTML = '';
-                    addSubjectRow(); // Add one empty row
+                    addSubjectRow();
                 } else if (type === 'psychometric') {
                     document.getElementById('psychometric-panel').classList.remove('hidden');
                 } else if (type === 'physical') {
@@ -1645,12 +2542,10 @@
                 document.getElementById('assessment-modal').classList.add('active');
             });
             
-            // Add subject row button
             document.getElementById('add-subject-row')?.addEventListener('click', function() {
                 addSubjectRow();
             });
             
-            // Assessment form submit
             document.getElementById('assessment-form').addEventListener('submit', function(e) {
                 e.preventDefault();
                 
@@ -1686,7 +2581,7 @@
                     
                     if (scores.length) {
                         newAssessment.scores = scores;
-                        newAssessment.comment = 'Assessment recorded via form';
+                        newAssessment.comment = 'Assessment recorded';
                         assessments.push(newAssessment);
                         showNotification(`Academic assessment saved with ${scores.length} subjects`, 'success');
                     }
@@ -1712,19 +2607,8 @@
                 document.getElementById('assessment-modal').classList.remove('active');
             });
             
-            // Psychomotor modal
             document.getElementById('add-psychomotor-btn').addEventListener('click', function() {
-                // Open modal with student selection
-                const selectHtml = `<div class="form-group">
-                    <label>Select Student</label>
-                    <select id="psychomotor-student-select-modal" class="form-select">
-                        <option value="">— Select student —</option>
-                        ${students.map(s => `<option value="${s.id}">${s.name} (${s.upi.slice(-4)})</option>`).join('')}
-                    </select>
-                </div>`;
-                
-                // Simple prompt for demo - in production use modal
-                const studentId = prompt('Enter student ID to add psychomotor record (1,2,3):');
+                const studentId = prompt('Enter student ID to add psychomotor record (1,2,3,4):');
                 if (studentId) {
                     const student = students.find(s => s.id == studentId);
                     if (student) {
@@ -1759,12 +2643,10 @@
                 };
                 
                 if (id) {
-                    // Update
                     const index = psychomotorData.findIndex(p => p.id === parseInt(id));
                     if (index !== -1) psychomotorData[index] = newRecord;
                     showNotification('Psychomotor record updated', 'success');
                 } else {
-                    // Create
                     psychomotorData.push(newRecord);
                     showNotification('Psychomotor record saved', 'success');
                 }
@@ -1773,7 +2655,6 @@
                 document.getElementById('psychomotor-modal').classList.remove('active');
             });
             
-            // Career pathway AI
             document.getElementById('pathway-student').addEventListener('change', function() {
                 document.getElementById('generate-pathway-btn').disabled = !this.value;
             });
@@ -1791,13 +2672,15 @@
                     </h3>`;
                 
                 careers.slice(0, 5).forEach((c, idx) => {
-                    html += `<div class="pathway-match" style="display:flex; align-items:center; ${idx === 0 ? 'background: #f0fdf4; border-left: 8px solid #006600;' : ''}">
-                        <div class="match-rating" style="font-size:2rem; font-weight:bold; color:${idx === 0 ? '#006600' : '#333'};">${c.matchScore}%</div>
-                        <div style="flex:1;">
-                            <h4 style="margin-bottom:0.3rem;">${c.name}</h4>
-                            <p><strong>${c.category}</strong> · ${c.qualifications}</p>
-                            <div class="match-tags" style="margin-top:0.5rem;">
-                                ${c.skills.slice(0,3).map(s => `<span class="tag">${s}</span>`).join('')}
+                    html += `<div style="display:flex; align-items:center; background:${idx === 0 ? '#f0fdf4' : 'white'}; border-left: 8px solid ${idx === 0 ? '#006600' : '#e2e8f0'}; padding:1.2rem; margin-bottom:1rem; border-radius:16px;">
+                        <div style="font-size:2rem; font-weight:bold; color:${idx === 0 ? '#006600' : '#333'}; min-width:100px; text-align:center;">
+                            ${c.matchScore}%
+                        </div>
+                        <div style="flex:1; padding-left:1rem;">
+                            <h4 style="margin-bottom:0.3rem; color:${idx === 0 ? '#006600' : '#1e293b'};">${c.name}</h4>
+                            <p><strong>${c.category || 'N/A'}</strong> · ${c.qualifications || 'Bachelor\'s degree'}</p>
+                            <div style="margin-top:0.5rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+                                ${c.skills?.slice(0,3).map(s => `<span style="background:${idx === 0 ? '#e6f7e6' : '#f1f5f9'}; padding:0.25rem 0.75rem; border-radius:30px; font-size:0.8rem;">${s}</span>`).join('')}
                             </div>
                             <div style="margin-top:0.5rem; font-size:0.85rem; color:#4b5563;">
                                 <span>📊 Academic: ${c.academicScore}%</span> · 
@@ -1823,7 +2706,6 @@
                 renderDashboardStats();
             });
             
-            // Report generation
             document.getElementById('generate-report-btn').addEventListener('click', function() {
                 const sid = document.getElementById('report-student-select').value;
                 displayReport(sid || null);
@@ -1838,17 +2720,21 @@
             });
             
             document.getElementById('export-pdf-btn').addEventListener('click', function() {
-                window.print(); // Browser print to PDF
+                window.print();
                 showNotification('PDF export prepared', 'success');
+            });
+            
+            document.getElementById('bulk-assessment-btn').addEventListener('click', function() {
+                showNotification('Bulk assessment feature coming soon', 'info');
             });
         }
 
         // ---------- INITIALIZATION ----------
         window.onload = function() {
             applyGradingColors();
+            initStudentForm();
             bindEvents();
             
-            // Check for existing session
             if (localStorage.getItem('cbc_auth') === 'true') {
                 const stored = localStorage.getItem('cbc_user');
                 if (stored) {
@@ -1871,23 +2757,17 @@
 
         // Global functions
         window.viewStudentReport = function(id) {
-            // Navigate to print tab
             document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
             document.querySelector('[data-target="print-forms"]').classList.add('active');
             document.querySelectorAll('.dashboard-section').forEach(s => s.classList.remove('active'));
             document.getElementById('print-forms').classList.add('active');
             
-            // Set dropdown
             const reportSelect = document.getElementById('report-student-select');
             if (reportSelect) reportSelect.value = id;
-            
-            // Generate report
             displayReport(id);
         };
         
         window.addSubjectRow = addSubjectRow;
-        
-        // Expose student CRUD globally
         window.editStudent = editStudent;
         window.deleteStudent = deleteStudent;
         window.editAssessment = editAssessment;
