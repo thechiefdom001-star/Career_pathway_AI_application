@@ -113,6 +113,8 @@
             align-items: center;
             justify-content: space-between;
             box-shadow: var(--shadow-md);
+            position: relative;
+            z-index: 100;
         }
         .logo { display: flex; align-items: center; gap: 12px; }
         .logo-icon { font-size: 2rem; color: var(--accent); }
@@ -135,6 +137,7 @@
         .nav-tab {
             padding: 1rem 1.4rem; cursor: pointer; border-bottom: 3px solid transparent;
             font-weight: 600; color: #475569; transition: 0.2s;
+            user-select: none;
         }
         .nav-tab:hover { background: #f1f5f9; color: var(--kenya-green); }
         .nav-tab.active { border-bottom-color: var(--kenya-green); color: var(--kenya-green); background: #f0fdf4; }
@@ -775,7 +778,7 @@
             <div id="login-status" class="login-status"></div>
         </form>
         <div style="margin-top: 1.8rem; background: #f8fafc; padding: 0.9rem; border-radius: 60px; color: #2d3c50; font-size: 0.85rem;">
-            <i class="fas fa-info-circle"></i> demo: <strong>admin/administrator</strong> | user/user
+            <i class="fas fa-info-circle"></i> Login: <strong>admin/administrator</strong> (full access) | user/user (restricted)
         </div>
     </div>
 </div>
@@ -2790,6 +2793,32 @@
                 }
             });
             
+            setTimeout(() => {
+                const settingsSection = document.getElementById('app-settings');
+                if (settingsSection) {
+                    const settingsCards = settingsSection.querySelectorAll('.card');
+                    const settingsTitle = settingsSection.querySelector('h2');
+                    
+                    if (isAdmin) {
+                        settingsCards.forEach(card => {
+                            card.style.opacity = '1';
+                            card.style.pointerEvents = 'auto';
+                        });
+                        if (settingsTitle && settingsTitle.innerHTML.includes('(Admin Only)')) {
+                            settingsTitle.innerHTML = settingsTitle.innerHTML.replace(' <span style="font-size:0.8rem; color:#dc2626;">(Admin Only)</span>', '');
+                        }
+                    } else {
+                        settingsCards.forEach(card => {
+                            card.style.opacity = '0.6';
+                            card.style.pointerEvents = 'none';
+                        });
+                        if (settingsTitle && !settingsTitle.innerHTML.includes('(Admin Only)')) {
+                            settingsTitle.innerHTML += ' <span style="font-size:0.8rem; color:#dc2626;">(Admin Only)</span>';
+                        }
+                    }
+                }
+            }, 100);
+            
             if (!isAdmin) {
                 showAdminRestrictionMessage();
             }
@@ -2802,20 +2831,18 @@
                     <i class="fas fa-lock" style="font-size:3rem; opacity:0.5;"></i>
                     <p style="margin-top:1rem;">🔒 Official Reports are restricted to Administrators only.</p>
                     <p style="font-size:0.9rem; color:#888;">Please login as <strong>admin</strong> to access this feature.</p>
-                    <button class="btn btn-primary mt-2" onclick="logout(); setTimeout(() => document.getElementById('login-overlay').scrollIntoView({behavior:'smooth'}), 100);">
-                        <i class="fas fa-sign-out-alt"></i> Logout to Re-login
-                    </button>
+                    <div style="margin-top:1.5rem; display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+                        <button class="btn btn-primary" onclick="logoutAndShowLogin()">
+                            <i class="fas fa-sign-out-alt"></i> Logout to Re-login
+                        </button>
+                    </div>
                 </div>`;
             }
             
             const settingsSection = document.getElementById('app-settings');
             if (settingsSection) {
-                document.querySelectorAll('#app-settings .card').forEach(card => {
-                    card.style.opacity = '0.6';
-                    card.style.pointerEvents = 'none';
-                });
-                const settingsTitle = document.querySelector('#app-settings h2');
-                if (settingsTitle) {
+                const settingsTitle = settingsSection.querySelector('h2');
+                if (settingsTitle && !settingsTitle.innerHTML.includes('(Admin Only)')) {
                     settingsTitle.innerHTML += ' <span style="font-size:0.8rem; color:#dc2626;">(Admin Only)</span>';
                 }
             }
@@ -2828,7 +2855,28 @@
             }
             return true;
         }
-
+        
+        window.logoutAndShowLogin = function() {
+            localStorage.removeItem('cbc_auth');
+            localStorage.removeItem('cbc_user');
+            currentUser = null;
+            overlay.style.display = 'flex';
+            header.style.display = 'none';
+            nav.style.display = 'none';
+            container.style.display = 'none';
+            footer.style.display = 'none';
+            
+            document.getElementById('login-form').reset();
+            document.getElementById('login-status').innerHTML = '<i class="fas fa-info-circle"></i> Please login as <strong>admin</strong> to access restricted features.';
+            document.getElementById('login-status').style.display = 'block';
+            document.getElementById('login-status').className = 'login-status';
+            document.getElementById('login-password').type = 'password';
+            document.getElementById('password-icon').className = 'fas fa-eye';
+            
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.querySelector('.nav-tab[data-target="dashboard"]')?.classList.add('active');
+        };
+        
         function logout() {
             localStorage.removeItem('cbc_auth');
             localStorage.removeItem('cbc_user');
@@ -2871,13 +2919,17 @@
             
             document.querySelectorAll('.nav-tab').forEach(tab => {
                 tab.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
                     if (this.id === 'nav-logout') return;
                     
                     const target = this.dataset.target;
                     if (!target) return;
                     
                     if (this.classList.contains('admin-only')) {
-                        if (!checkAdminAccess('This feature')) {
+                        if (!currentUser || currentUser.role !== 'admin') {
+                            showNotification('🔒 This feature requires Administrator access. Please login as admin.', 'error');
                             return;
                         }
                     }
@@ -2886,9 +2938,12 @@
                     this.classList.add('active');
                     
                     document.querySelectorAll('.dashboard-section').forEach(s => s.classList.remove('active'));
-                    document.getElementById(target).classList.add('active');
+                    const targetSection = document.getElementById(target);
+                    if (targetSection) {
+                        targetSection.classList.add('active');
+                    }
                     
-                    if (target === 'print-forms') {
+                    if (target === 'print-forms' && document.getElementById('report-student-select')) {
                         displayReport(document.getElementById('report-student-select').value || null);
                     }
                 });
